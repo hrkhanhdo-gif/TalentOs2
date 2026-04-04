@@ -1,0 +1,112 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 0 0% 100%;
+  --foreground: 222.2 84% 4.9%;
+  --primary: 221 83% 53%; /* #3B82F6 */
+  --primary-foreground: 210 40% 98%;
+  --card: 0 0% 100%;
+  --card-foreground: 222.2 84% 4.9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222.2 84% 4.9%;
+  --secondary: 210 40% 96.1%;
+  --secondary-foreground: 222.2 47.4% 11.2%;
+  --muted: 210 40% 96.1%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+  --accent: 210 40% 96.1%;
+  --accent-foreground: 222.2 47.4% 11.2%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 214.3 32% 91%;
+  --input: 214.3 32% 91%;
+  --ring: 221 83% 53%;
+  --radius: 0.5rem;
+}
+
+/* Force light mode background for HTML object */
+html {
+  background-color: white;
+}
+
+/* Remove all data-theme-color overrides and dark mode overrides */
+/* Keeping only the base :root variables for white/blue theme */
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+  }
+}
+
+/* Office Editor Core Styles */
+.prose-editor {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: #2c3e50;
+  line-height: 1.8;
+  outline: none;
+}
+
+.prose-editor :where(h1, h2, h3) {
+  color: #1a1a1a;
+  font-weight: 700;
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
+  line-height: 1.2;
+}
+
+.prose-editor h1 { font-size: 2.25rem; }
+.prose-editor h2 { font-size: 1.5rem; border-bottom: 1px solid #eee; padding-bottom: 0.3em; }
+.prose-editor h3 { font-size: 1.25rem; }
+
+.prose-editor p {
+  margin-bottom: 1em;
+}
+
+.prose-editor ul { list-style-type: disc; padding-left: 2em; margin-bottom: 1em; }
+.prose-editor ol { list-style-type: decimal; padding-left: 2em; margin-bottom: 1em; }
+
+/* TipTap Table Styles */
+.prose-editor table {
+  border-collapse: collapse;
+  margin: 1rem 0;
+  width: 100%;
+  table-layout: fixed;
+}
+
+.prose-editor table td,
+.prose-editor table th {
+  border: 1px solid #ddd;
+  padding: 8px 12px;
+  min-width: 1em;
+  vertical-align: top;
+}
+
+.prose-editor table th {
+  background-color: #f9fafb;
+  font-weight: 600;
+}
+
+/* Custom Selection */
+::selection {
+  background: rgba(59, 130, 246, 0.2);
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #f1f3f4;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #dadce0;
+  border-radius: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #bdc1c6;
+}

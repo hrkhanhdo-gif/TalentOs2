@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+
+<html class="light" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Đăng nhập Doanh nghiệp | TalentOS</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-container-low": "#f2f3ff",
+              "error": "#ba1a1a",
+              "on-primary-container": "#fefcff",
+              "tertiary-container": "#b75b00",
+              "surface-bright": "#faf8ff",
+              "on-primary-fixed": "#001a42",
+              "on-surface-variant": "#424754",
+              "on-primary": "#ffffff",
+              "tertiary-fixed-dim": "#ffb786",
+              "inverse-on-surface": "#eef0ff",
+              "surface": "#faf8ff",
+              "secondary-fixed": "#d8e2ff",
+              "on-error": "#ffffff",
+              "on-secondary-fixed-variant": "#304671",
+              "on-secondary-fixed": "#001a42",
+              "error-container": "#ffdad6",
+              "on-primary-fixed-variant": "#004395",
+              "on-tertiary-fixed-variant": "#723600",
+              "surface-variant": "#dae2fd",
+              "secondary-container": "#b6ccff",
+              "surface-dim": "#d2d9f4",
+              "primary": "#0058be",
+              "outline": "#727785",
+              "tertiary": "#924700",
+              "on-tertiary": "#ffffff",
+              "inverse-surface": "#283044",
+              "surface-container": "#eaedff",
+              "on-background": "#131b2e",
+              "on-tertiary-container": "#fffbff",
+              "inverse-primary": "#adc6ff",
+              "primary-container": "#2170e4",
+              "surface-container-high": "#e2e7ff",
+              "outline-variant": "#c2c6d6",
+              "primary-fixed": "#d8e2ff",
+              "on-tertiary-fixed": "#311400",
+              "primary-fixed-dim": "#adc6ff",
+              "surface-tint": "#005ac2",
+              "on-error-container": "#93000a",
+              "on-secondary": "#ffffff",
+              "tertiary-fixed": "#ffdcc6",
+              "background": "#faf8ff",
+              "surface-container-lowest": "#ffffff",
+              "on-surface": "#131b2e",
+              "surface-container-highest": "#dae2fd",
+              "on-secondary-container": "#405682",
+              "secondary-fixed-dim": "#b1c6f9",
+              "secondary": "#495e8a"
+            },
+            fontFamily: {
+              "headline": ["Plus Jakarta Sans"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "2xl": "1rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+      .glass-effect {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(20px);
+      }
+      body {
+        font-family: 'Inter', sans-serif;
+      }
+      h1, h2, h3 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+    </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col">
+<!-- Top Navigation Suppression: Not rendered for Transactional Login Page -->
+<main class="flex-grow flex flex-col md:flex-row min-h-screen">
+<!-- Left Section: Branding & Graphics -->
+<section class="hidden md:flex md:w-1/2 lg:w-3/5 bg-primary relative overflow-hidden items-center justify-center p-12 lg:p-24">
+<!-- Decorative Elements -->
+<div class="absolute top-[-10%] left-[-10%] w-[400px] h-[400px] bg-primary-container rounded-full opacity-20 blur-3xl"></div>
+<div class="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-surface-tint rounded-full opacity-30 blur-3xl"></div>
+<div class="relative z-10 flex flex-col items-start max-w-xl">
+<div class="mb-12">
+<span class="text-on-primary-container font-headline text-3xl font-extrabold tracking-tighter">TalentOS</span>
+</div>
+<div class="mb-12">
+<img alt="Team collaborating with AI dashboards" class="rounded-2xl shadow-2xl object-cover w-full aspect-video border border-on-primary/10" data-alt="Modern office team collaborating around AI dashboards" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCvpH8Lo8DrHYrHbWrroe6WmBju4NkH0Xi5lx6Jxh9zNxugS-GCeYuBdhxIF4qOq-YpJi1J2YzXcQsGzHkggTYZJ2ZncSMoGMwNZkdKmwIbBRaqDBpMRqt4gKZFCuvOrc8ib9X5OJ8J0daCvwNw9YiYwZGP_OxqIPiR3rOeaE9ITEvXR-_3VLBt02q84i6ikDCHwGOzXdTPswLSFL5tdjDAkYzm4DzMwlhlWsnKNZLweMvi8nrdYPGj6_eJZqOjdiAkbJx9DCaMLKZR"/>
+</div>
+<blockquote class="space-y-6">
+<p class="text-3xl lg:text-4xl font-headline font-bold text-on-primary leading-tight tracking-tight">
+                        "Nâng tầm quản trị nhân tài với sức mạnh từ AI"
+                    </p>
+<footer class="flex items-center gap-4">
+<div class="h-1 w-12 bg-on-primary/50 rounded-full"></div>
+<span class="text-on-primary/70 font-label tracking-wide uppercase text-sm">Nền tảng Tuyển dụng Thông minh</span>
+</footer>
+</blockquote>
+<!-- AI Insights Ghost Card -->
+<div class="mt-16 bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20 w-full">
+<div class="flex items-center gap-3 mb-3">
+<span class="material-symbols-outlined text-secondary-fixed">temp_preferences_custom</span>
+<span class="text-on-primary font-semibold">Gợi ý từ AI hôm nay</span>
+</div>
+<p class="text-on-primary/80 text-sm leading-relaxed">
+                        Tỉ lệ phản hồi ứng viên của doanh nghiệp bạn cao hơn 24% so với trung bình ngành. Tiếp tục duy trì phong độ này!
+                    </p>
+</div>
+</div>
+</section>
+<!-- Right Section: Login Form -->
+<section class="w-full md:w-1/2 lg:w-2/5 flex items-center justify-center bg-surface p-6 lg:p-12">
+<div class="w-full max-w-md">
+<!-- Mobile Logo -->
+<div class="md:hidden mb-8 text-center">
+<span class="text-primary font-headline text-2xl font-extrabold tracking-tighter">TalentOS</span>
+</div>
+<div class="bg-surface-container-lowest rounded-2xl p-8 lg:p-10 shadow-[0_40px_80px_-15px_rgba(0,88,190,0.08)]">
+<header class="mb-8">
+<h1 class="text-2xl font-headline font-extrabold text-on-surface mb-2">Đăng nhập Doanh nghiệp</h1>
+<p class="text-on-surface-variant text-sm">Truy cập vào hệ thống quản trị tuyển dụng thông minh.</p>
+</header>
+<form class="space-y-6">
+<div class="space-y-2">
+<label class="block text-sm font-semibold text-on-surface-variant ml-1" for="email">Email công ty</label>
+<input class="w-full px-4 py-3 rounded-xl border-none bg-surface-container-low text-on-surface focus:ring-2 focus:ring-primary-container transition-all placeholder:text-outline-variant" id="email" name="email" placeholder="name@company.com" type="email"/>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-center px-1">
+<label class="block text-sm font-semibold text-on-surface-variant" for="password">Mật khẩu</label>
+<a class="text-sm font-medium text-primary hover:text-primary-container transition-colors" href="#">Quên mật khẩu?</a>
+</div>
+<input class="w-full px-4 py-3 rounded-xl border-none bg-surface-container-low text-on-surface focus:ring-2 focus:ring-primary-container transition-all placeholder:text-outline-variant" id="password" name="password" placeholder="••••••••" type="password"/>
+</div>
+<button class="w-full py-4 bg-gradient-to-r from-primary to-primary-container text-on-primary font-bold rounded-full shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all" type="submit">
+                            Đăng nhập
+                        </button>
+</form>
+<div class="relative my-8">
+<div class="absolute inset-0 flex items-center">
+<div class="w-full border-t border-surface-container-high"></div>
+</div>
+<div class="relative flex justify-center text-xs uppercase tracking-widest font-semibold">
+<span class="bg-surface-container-lowest px-4 text-on-surface-variant">Hoặc đăng nhập với</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<button class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-outline-variant hover:bg-surface-container-low transition-colors">
+<img alt="Google" class="w-5 h-5" data-alt="Google G Logo" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDQ8OZCI0KDyouhbdx09oZBYSsx0cxJsFUnpmAXssooVPZOxhpoHi-gpNCg1kvMqlYqu9Xj_xM4010O3_oWdglg4RCRN_I-LvhHB-5VV9YnhxAIjjhAoUvpW8V-G8uGrT7Ka_crYqYY16h_5hAiSCCCtD3-3kBXTOrV42ayOBGJxW1Ma-N8luL1hWGkSk_IxuFRkn0-cttmuYH7dzXkrJ4ye_bhUatjkBpHsrYSz0u3-svqwxNkRWJLg_OVDt2H4kzt2FAUKYDvT3Wj"/>
+<span class="text-sm font-semibold text-on-surface-variant">Google</span>
+</button>
+<button class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-outline-variant hover:bg-surface-container-low transition-colors">
+<img alt="LinkedIn" class="w-5 h-5" data-alt="LinkedIn Blue Logo" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBOu_yx1BC1Pi5un8xK2GGC4-54X45ZqLF9W6Pg0VX_CFoTrtEH_onGSPKbJdOJWe3Iq1Obym-AkOscGbcNhsZDiDZW3bywlEdv4gfLOGMRRSLiNiFZgt9YS-6kDlMATdRFNsOOUj9MK7h7OmGEpjuwoNXT2bs91VD0lm1XGRUUVXXmOZ95cgxQZY2CbT5AcF4Q6pwBX6npr_Z76qyMxXk59ZOiAz8vUJxXE6sQDGkS6nOrI2bVg4z5urO_99hcoAmmQCurLCBb0vOy"/>
+<span class="text-sm font-semibold text-on-surface-variant">LinkedIn</span>
+</button>
+</div>
+<footer class="mt-8 pt-8 border-t border-surface-container-high space-y-4">
+<p class="text-center text-sm text-on-surface-variant">
+                            Chưa có tài khoản? 
+                            <a class="text-primary font-bold ml-1 hover:underline" href="#">Đăng ký Demo ngay</a>
+</p>
+<div class="flex justify-center">
+<a class="inline-flex items-center gap-2 text-xs font-bold text-tertiary bg-tertiary/5 px-4 py-2 rounded-full hover:bg-tertiary/10 transition-colors" href="#">
+<span class="material-symbols-outlined text-[16px]">person</span>
+                                Bạn là ứng viên? Đăng nhập tại đây
+                            </a>
+</div>
+</footer>
+</div>
+<!-- Helper Footer -->
+<div class="mt-8 flex justify-center gap-6 text-xs text-outline font-medium">
+<a class="hover:text-primary" href="#">Chính sách bảo mật</a>
+<a class="hover:text-primary" href="#">Điều khoản sử dụng</a>
+<a class="hover:text-primary" href="#">Trung tâm hỗ trợ</a>
+</div>
+</div>
+</section>
+</main>
+<!-- Global Footer Inclusion -->
+<footer class="bg-surface dark:bg-slate-950 border-t border-surface-container-low">
+<div class="flex flex-col md:flex-row justify-between items-center px-8 py-12 max-w-7xl mx-auto space-y-4 md:space-y-0">
+<div class="flex flex-col items-center md:items-start gap-2">
+<span class="text-lg font-semibold text-slate-900 dark:text-slate-100 font-headline">TalentOS</span>
+<p class="font-body text-sm leading-relaxed text-slate-500 dark:text-slate-400 text-center md:text-left">
+                    © 2024 TalentOS. Bản Canvas Thông Minh cho Tuyển dụng AI.
+                </p>
+</div>
+<div class="flex gap-6">
+<a class="font-body text-sm leading-relaxed text-slate-500 dark:text-slate-400 hover:text-primary dark:hover:text-blue-400 transition-all opacity-80 hover:opacity-100" href="#">Chính sách bảo mật</a>
+<a class="font-body text-sm leading-relaxed text-slate-500 dark:text-slate-400 hover:text-primary dark:hover:text-blue-400 transition-all opacity-80 hover:opacity-100" href="#">Điều khoản sử dụng</a>
+<a class="font-body text-sm leading-relaxed text-slate-500 dark:text-slate-400 hover:text-primary dark:hover:text-blue-400 transition-all opacity-80 hover:opacity-100" href="#">Trung tâm hỗ trợ</a>
+</div>
+</div>
+</footer>
+</body></html>

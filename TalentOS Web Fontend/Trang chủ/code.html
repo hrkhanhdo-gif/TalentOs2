@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+
+<html class="light" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TalentOS - Nền tảng tuyển dụng AI tất-cả-trong-một</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-tertiary-fixed": "#311400",
+              "primary-fixed": "#d8e2ff",
+              "primary-fixed-dim": "#adc6ff",
+              "surface-tint": "#005ac2",
+              "on-error-container": "#93000a",
+              "on-secondary": "#ffffff",
+              "background": "#faf8ff",
+              "tertiary-fixed": "#ffdcc6",
+              "surface-container-lowest": "#ffffff",
+              "on-surface": "#131b2e",
+              "on-secondary-container": "#405682",
+              "surface-container-highest": "#dae2fd",
+              "secondary-fixed-dim": "#b1c6f9",
+              "secondary": "#495e8a",
+              "surface-dim": "#d2d9f4",
+              "outline": "#727785",
+              "primary": "#0058be",
+              "on-tertiary": "#ffffff",
+              "tertiary": "#924700",
+              "inverse-surface": "#283044",
+              "on-background": "#131b2e",
+              "surface-container": "#eaedff",
+              "on-tertiary-container": "#fffbff",
+              "inverse-primary": "#adc6ff",
+              "primary-container": "#2170e4",
+              "surface-container-high": "#e2e7ff",
+              "outline-variant": "#c2c6d6",
+              "on-error": "#ffffff",
+              "on-secondary-fixed-variant": "#304671",
+              "on-secondary-fixed": "#001a42",
+              "error-container": "#ffdad6",
+              "on-primary-fixed-variant": "#004395",
+              "on-tertiary-fixed-variant": "#723600",
+              "surface-variant": "#dae2fd",
+              "secondary-container": "#b6ccff",
+              "surface-container-low": "#f2f3ff",
+              "error": "#ba1a1a",
+              "on-primary-container": "#fefcff",
+              "surface-bright": "#faf8ff",
+              "tertiary-container": "#b75b00",
+              "on-primary-fixed": "#001a42",
+              "on-primary": "#ffffff",
+              "on-surface-variant": "#424754",
+              "inverse-on-surface": "#eef0ff",
+              "tertiary-fixed-dim": "#ffb786",
+              "surface": "#faf8ff",
+              "secondary-fixed": "#d8e2ff"
+            },
+            fontFamily: {
+              "headline": ["Plus Jakarta Sans"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3 { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface antialiased overflow-x-hidden">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-[#faf8ff]/80 dark:bg-slate-900/80 backdrop-blur-xl shadow-sm shadow-blue-900/5 no-border tonal-shift">
+<div class="flex justify-between items-center px-8 py-4 max-w-7xl mx-auto">
+<div class="text-2xl font-black text-[#0058be] tracking-tighter">TalentOS</div>
+<div class="hidden md:flex items-center gap-8">
+<a class="text-[#0058be] border-b-2 border-[#0058be] pb-1 font-['Plus_Jakarta_Sans'] font-semibold tracking-tight" href="#">Trang chủ</a>
+<a class="text-slate-600 dark:text-slate-400 hover:text-[#0058be] transition-colors font-['Plus_Jakarta_Sans'] font-semibold tracking-tight" href="#">Doanh nghiệp</a>
+<a class="text-slate-600 dark:text-slate-400 hover:text-[#0058be] transition-colors font-['Plus_Jakarta_Sans'] font-semibold tracking-tight" href="#">Ứng viên</a>
+<a class="text-slate-600 dark:text-slate-400 hover:text-[#0058be] transition-colors font-['Plus_Jakarta_Sans'] font-semibold tracking-tight" href="#">Công cụ</a>
+<a class="text-slate-600 dark:text-slate-400 hover:text-[#0058be] transition-colors font-['Plus_Jakarta_Sans'] font-semibold tracking-tight" href="#">Blog</a>
+<a class="text-slate-600 dark:text-slate-400 hover:text-[#0058be] transition-colors font-['Plus_Jakarta_Sans'] font-semibold tracking-tight" href="#">Liên hệ</a>
+</div>
+<div class="flex items-center gap-4">
+<a class="text-slate-600 font-semibold px-4 py-2 hover:bg-blue-50/50 rounded-lg transition-all active:scale-95 duration-150" href="#">Đăng nhập</a>
+<button class="bg-primary text-on-primary px-6 py-2.5 rounded-full font-bold shadow-lg shadow-primary/20 hover:opacity-90 active:scale-95 transition-all duration-150">Bắt đầu ngay</button>
+</div>
+</div>
+</nav>
+<main class="pt-24">
+<!-- Hero Section -->
+<section class="relative px-8 pt-20 pb-32 overflow-hidden">
+<div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-full -z-10 opacity-30">
+<div class="absolute top-0 right-0 w-96 h-96 bg-primary-container rounded-full blur-[120px]"></div>
+<div class="absolute bottom-0 left-0 w-72 h-72 bg-tertiary-fixed rounded-full blur-[100px]"></div>
+</div>
+<div class="max-w-4xl mx-auto text-center">
+<div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-container-high text-primary font-semibold text-sm mb-8 animate-fade-in">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+                    Đột phá tuyển dụng cùng AI Intelligence
+                </div>
+<h1 class="text-5xl md:text-7xl font-extrabold tracking-tight text-on-surface mb-8 leading-[1.1]">
+                    Nền tảng tuyển dụng <span class="bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary-container">AI tất-cả-trong-một</span>
+</h1>
+<p class="text-xl text-on-surface-variant max-w-2xl mx-auto leading-relaxed mb-12 font-body">
+                    Hợp nhất ATS cho doanh nghiệp và công cụ sự nghiệp cho ứng viên trên một hệ điều hành nhân tài thông minh.
+                </p>
+<div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+<button class="w-full sm:w-auto px-8 py-4 bg-primary text-white font-bold rounded-full shadow-xl shadow-primary/25 hover:translate-y-[-2px] transition-all">
+                        Đăng ký Demo
+                    </button>
+<button class="w-full sm:w-auto px-8 py-4 bg-surface-container-lowest text-primary font-bold border border-outline-variant/30 rounded-full hover:bg-surface-container transition-all">
+                        Sử dụng công cụ miễn phí
+                    </button>
+</div>
+</div>
+</section>
+<!-- Product Preview (Bento-style Mockup) -->
+<section class="px-8 -mt-16 mb-32">
+<div class="max-w-6xl mx-auto bg-surface-container-lowest p-4 rounded-[2.5rem] shadow-2xl shadow-blue-900/10 border border-white/40 backdrop-blur-sm">
+<div class="relative overflow-hidden rounded-[2rem] bg-slate-900 aspect-[16/9] shadow-inner">
+<img class="w-full h-full object-cover opacity-90" data-alt="Modern recruitment dashboard interface with AI data visualization" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDHd64sll156-Y1dlx_r-25uKxsDy8P-E7wBr-e7lKzhe9ZUZleax-lHSYlE67aszTXYXt1LQNIBAqoIcQZZ4UXjpkwRYP9evK-U1-l2fg5Im-8Gb0afQfJESrPmRfQuZuQI9PDXhKUzShCc4o6JwInHRvRIys1Xec4OpZ1zO15czsLJHBQs_FW0xwMSY3IIUlLtG7lTzy0gDFmQckolqMKeFpUNeu0Vqlp3puZTmyYOJERG88SVM0R_FlqbwInm3D4zMdJXy6YPHxk"/>
+<div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent"></div>
+<div class="absolute bottom-8 left-8 right-8 flex items-center justify-between">
+<div class="flex gap-4">
+<div class="h-3 w-12 rounded-full bg-white/20"></div>
+<div class="h-3 w-8 rounded-full bg-white/10"></div>
+</div>
+<div class="flex -space-x-3">
+<div class="w-10 h-10 rounded-full border-2 border-slate-900 bg-blue-400"></div>
+<div class="w-10 h-10 rounded-full border-2 border-slate-900 bg-purple-400"></div>
+<div class="w-10 h-10 rounded-full border-2 border-slate-900 bg-emerald-400"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Value Proposition (Bento Cards) -->
+<section class="px-8 py-24 bg-surface-container-low/50">
+<div class="max-w-7xl mx-auto">
+<div class="text-center mb-16">
+<h2 class="text-4xl font-extrabold tracking-tight text-on-surface mb-4">Giá trị cốt lõi của TalentOS</h2>
+<p class="text-on-surface-variant font-body">Tối ưu hóa mọi điểm chạm trong hành trình nhân sự.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+<!-- Card 1 -->
+<div class="group p-8 bg-surface-container-lowest rounded-[2rem] hover:shadow-xl transition-all duration-300 border border-transparent hover:border-primary/10">
+<div class="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mb-6 group-hover:bg-primary group-hover:text-white transition-colors">
+<span class="material-symbols-outlined text-3xl">corporate_fare</span>
+</div>
+<h3 class="text-xl font-bold mb-3">Hệ thống ATS</h3>
+<p class="text-on-surface-variant text-sm leading-relaxed">Quản lý tuyển dụng chuyên nghiệp, tập trung dữ liệu ứng viên thông minh.</p>
+</div>
+<!-- Card 2 -->
+<div class="group p-8 bg-surface-container-lowest rounded-[2rem] hover:shadow-xl transition-all duration-300 border border-transparent hover:border-primary/10">
+<div class="w-14 h-14 rounded-2xl bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed mb-6 group-hover:bg-tertiary group-hover:text-white transition-colors">
+<span class="material-symbols-outlined text-3xl">psychology</span>
+</div>
+<h3 class="text-xl font-bold mb-3">Công cụ AI</h3>
+<p class="text-on-surface-variant text-sm leading-relaxed">Tối ưu hóa CV và phỏng vấn tự động với trợ lý AI thế hệ mới.</p>
+</div>
+<!-- Card 3 -->
+<div class="group p-8 bg-surface-container-lowest rounded-[2rem] hover:shadow-xl transition-all duration-300 border border-transparent hover:border-primary/10">
+<div class="w-14 h-14 rounded-2xl bg-secondary-container flex items-center justify-center text-on-secondary-container mb-6 group-hover:bg-secondary group-hover:text-white transition-colors">
+<span class="material-symbols-outlined text-3xl">person_celebrate</span>
+</div>
+<h3 class="text-xl font-bold mb-3">Công cụ Ứng viên</h3>
+<p class="text-on-surface-variant text-sm leading-relaxed">Lộ trình phát triển sự nghiệp cá nhân hóa dựa trên năng lực thực tế.</p>
+</div>
+<!-- Card 4 -->
+<div class="group p-8 bg-surface-container-lowest rounded-[2rem] hover:shadow-xl transition-all duration-300 border border-transparent hover:border-primary/10">
+<div class="w-14 h-14 rounded-2xl bg-surface-container-highest flex items-center justify-center text-primary mb-6 group-hover:bg-primary-fixed-dim transition-colors">
+<span class="material-symbols-outlined text-3xl">bolt</span>
+</div>
+<h3 class="text-xl font-bold mb-3">Tự động hóa</h3>
+<p class="text-on-surface-variant text-sm leading-relaxed">Quy trình tinh gọn, giảm 70% thời gian xử lý hồ sơ lặp lại.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Split Section (B2B vs B2C) -->
+<section class="px-8 py-32">
+<div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12">
+<!-- For Enterprises -->
+<div class="relative group overflow-hidden rounded-[3rem] aspect-[4/5] lg:aspect-auto flex flex-col justify-end p-12 text-white">
+<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" data-alt="Professional business team collaborating in a modern office" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDvyfqiwItwDjuzwuiSHnts9CQZCCfphyZPw8It2TZ44AcXodiOHJ_GetVbY3FNa2GQmeAOiu9b_plf_9IceWMfv3YdjGzG9pc8AxeZ4ISxKbrOOVcPNBqMGxR_dIy1_EbKt1JAdxvFx3_r34fWVjXXQ3rnwciUABawjjtkWVZ2EkUFaYCcrk1_b7pdrf7Odox8XsBHVLD-JDgWAw47Q3wfkxzACHReOfCFz6kBfnbbSFRiXW-pyNTB3fEJw3cwZ-LcVBeMGtQFyHy5"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/90 via-primary/40 to-transparent"></div>
+<div class="relative z-10">
+<span class="px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-md text-xs font-bold uppercase tracking-widest mb-4 inline-block">B2B SaaS</span>
+<h3 class="text-4xl font-black mb-4">Dành cho Doanh nghiệp</h3>
+<p class="text-lg text-primary-fixed mb-8 max-w-md">Nâng cấp quy trình HR với trí tuệ nhân tạo, tối ưu hóa chi phí và chất lượng nhân sự đầu vào.</p>
+<button class="flex items-center gap-2 font-bold group/btn">
+                            Tìm hiểu thêm 
+                            <span class="material-symbols-outlined transition-transform group-hover/btn:translate-x-2">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- For Candidates -->
+<div class="relative group overflow-hidden rounded-[3rem] aspect-[4/5] lg:aspect-auto flex flex-col justify-end p-12 text-on-surface">
+<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" data-alt="Confident professional candidate focusing on digital career tools" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDls1_Sn6oOZog1CdiXy5XC4xy6Reel0VuhvYRorPWMioAc6VluFoTHDIK9sP0oGrUADrx-R0egxRQNNShs_f-fIoWl33j7O8abWpGSPfndKBzDqVv4eaUZol7-WI3DFQNyfDd0BzzQahYm9-NtR-osW9tDf83PFZMygnyE7urr-6kjcVRG6n7kPpzVPRZ0AB3huCUc9xU0rDoGllZ9yBWHzTyqKMR2u8y5gkYWb9LQo4djzzhK27CPPoxBxFJTqdZ-IPFGK6gMPv0J"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-high/95 via-surface-container-low/40 to-transparent"></div>
+<div class="relative z-10">
+<span class="px-4 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-widest mb-4 inline-block">Career Growth</span>
+<h3 class="text-4xl font-black mb-4">Dành cho Ứng viên</h3>
+<p class="text-lg text-on-surface-variant mb-8 max-w-md">Làm chủ sự nghiệp với các công cụ tối ưu CV, luyện phỏng vấn và kết nối việc làm mơ ước.</p>
+<button class="flex items-center gap-2 font-bold text-primary group/btn">
+                            Khám phá ngay 
+                            <span class="material-symbols-outlined transition-transform group-hover/btn:translate-x-2">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- CTA Banner -->
+<section class="px-8 pb-32">
+<div class="max-w-7xl mx-auto rounded-[3rem] bg-primary relative overflow-hidden p-12 md:p-24 text-center">
+<div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32"></div>
+<div class="absolute bottom-0 left-0 w-48 h-48 bg-tertiary-container/20 rounded-full -ml-24 -mb-24"></div>
+<h2 class="text-4xl md:text-5xl font-black text-white mb-8 relative z-10">Sẵn sàng nâng tầm nhân sự của bạn?</h2>
+<p class="text-primary-fixed text-lg mb-12 max-w-2xl mx-auto relative z-10">Tham gia cùng hơn 500+ doanh nghiệp hàng đầu đang sử dụng TalentOS để định hình tương lai đội ngũ.</p>
+<div class="flex flex-col sm:flex-row gap-4 justify-center relative z-10">
+<button class="px-10 py-5 bg-white text-primary font-black rounded-full hover:shadow-2xl transition-all active:scale-95">Bắt đầu miễn phí</button>
+<button class="px-10 py-5 bg-primary-container text-white border border-white/20 font-black rounded-full hover:bg-white/10 transition-all active:scale-95">Liên hệ kinh doanh</button>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-[#faf8ff] dark:bg-slate-950 w-full rounded-t-[2.5rem] tonal-shift via-surface-container-low">
+<div class="grid grid-cols-2 md:grid-cols-4 gap-12 px-12 py-16 w-full max-w-7xl mx-auto font-['Inter'] text-sm leading-relaxed">
+<div class="col-span-2 md:col-span-1">
+<div class="text-xl font-black text-[#0058be] mb-6">TalentOS</div>
+<p class="text-slate-500 dark:text-slate-400 mb-6">Nền tảng tuyển dụng thông minh khởi tạo bởi AI.</p>
+<div class="flex gap-4">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary cursor-pointer hover:bg-primary hover:text-white transition-all">
+<span class="material-symbols-outlined text-lg">share</span>
+</div>
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary cursor-pointer hover:bg-primary hover:text-white transition-all">
+<span class="material-symbols-outlined text-lg">public</span>
+</div>
+</div>
+</div>
+<div>
+<h4 class="font-bold text-on-surface mb-6">Sản phẩm</h4>
+<ul class="space-y-4">
+<li><a class="text-slate-500 hover:text-[#0058be] transition-opacity" href="#">Hệ thống ATS</a></li>
+<li><a class="text-slate-500 hover:text-[#0058be] transition-opacity" href="#">AI Interviewer</a></li>
+<li><a class="text-slate-500 hover:text-[#0058be] transition-opacity" href="#">CV Optimizer</a></li>
+<li><a class="text-slate-500 hover:text-[#0058be] transition-opacity" href="#">Bảng giá</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-bold text-on-surface mb-6">Công ty</h4>
+<ul class="space-y-4">
+<li><a class="text-slate-500 hover:text-[#0058be] transition-opacity" href="#">Về chúng tôi</a></li>
+<li><a class="text-slate-500 hover:text-[#0058be] transition-opacity" href="#">Tuyển dụng</a></li>
+<li><a class="text-slate-500 hover:text-[#0058be] transition-opacity" href="#">Blog tin tức</a></li>
+<li><a class="text-slate-500 hover:text-[#0058be] transition-opacity" href="#">Liên hệ</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-bold text-on-surface mb-6">Hỗ trợ</h4>
+<ul class="space-y-4">
+<li><a class="text-slate-500 hover:text-[#0058be] transition-opacity" href="#">Trung tâm trợ giúp</a></li>
+<li><a class="text-slate-500 hover:text-[#0058be] transition-opacity" href="#">Điều khoản dịch vụ</a></li>
+<li><a class="text-slate-500 hover:text-[#0058be] transition-opacity" href="#">Chính sách bảo mật</a></li>
+</ul>
+</div>
+</div>
+<div class="max-w-7xl mx-auto px-12 py-8 border-t border-outline-variant/10 text-center text-slate-400">
+<p>© 2024 TalentOS. Nền tảng tuyển dụng thông minh khởi tạo bởi AI.</p>
+</div>
+</footer>
+</body></html>

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+
+<html class="light" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary-fixed": "#d8e2ff",
+              "surface-container-lowest": "#ffffff",
+              "tertiary": "#924700",
+              "tertiary-container": "#b75b00",
+              "on-primary-fixed": "#001a42",
+              "secondary-fixed-dim": "#b1c6f9",
+              "secondary-fixed": "#d8e2ff",
+              "on-background": "#131b2e",
+              "primary-fixed-dim": "#adc6ff",
+              "surface-bright": "#faf8ff",
+              "surface-dim": "#d2d9f4",
+              "surface": "#faf8ff",
+              "on-secondary-container": "#405682",
+              "surface-variant": "#dae2fd",
+              "error": "#ba1a1a",
+              "surface-container": "#eaedff",
+              "secondary": "#495e8a",
+              "inverse-primary": "#adc6ff",
+              "error-container": "#ffdad6",
+              "on-secondary": "#ffffff",
+              "surface-tint": "#005ac2",
+              "surface-container-highest": "#dae2fd",
+              "on-surface-variant": "#424754",
+              "on-primary-fixed-variant": "#004395",
+              "primary": "#0058be",
+              "outline": "#727785",
+              "on-secondary-fixed-variant": "#304671",
+              "on-tertiary": "#ffffff",
+              "surface-container-low": "#f2f3ff",
+              "on-error": "#ffffff",
+              "on-secondary-fixed": "#001a42",
+              "secondary-container": "#b6ccff",
+              "on-primary": "#ffffff",
+              "primary-container": "#2170e4",
+              "on-surface": "#131b2e",
+              "background": "#faf8ff",
+              "outline-variant": "#c2c6d6",
+              "tertiary-fixed": "#ffdcc6",
+              "on-tertiary-fixed-variant": "#723600",
+              "on-tertiary-container": "#fffbff",
+              "on-tertiary-fixed": "#311400",
+              "tertiary-fixed-dim": "#ffb786",
+              "on-primary-container": "#fefcff",
+              "inverse-on-surface": "#eef0ff",
+              "inverse-surface": "#283044"
+            },
+            fontFamily: {
+              "headline": ["Plus Jakarta Sans"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "1rem", "2xl": "1.5rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #faf8ff;
+        }
+        h1, h2, h3 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .qr-preview-canvas {
+            background-image: radial-gradient(#dae2fd 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+    </style>
+</head>
+<body class="text-on-surface">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-[#ffffff]/80 backdrop-blur-xl border-b border-slate-200/20 shadow-sm flex justify-between items-center px-6 py-3 max-w-full mx-auto">
+<div class="flex items-center gap-8">
+<span class="text-xl font-bold bg-gradient-to-r from-blue-600 to-blue-400 bg-clip-text text-transparent font-['Plus_Jakarta_Sans'] tracking-tight">TalentOS</span>
+<div class="hidden md:flex gap-6 items-center">
+<a class="text-slate-600 hover:text-blue-500 transition-colors font-['Plus_Jakarta_Sans'] font-semibold" href="#">Dashboard</a>
+<a class="text-slate-600 hover:text-blue-500 transition-colors font-['Plus_Jakarta_Sans'] font-semibold" href="#">AI Recruiting</a>
+<a class="text-blue-600 border-b-2 border-blue-600 pb-1 font-['Plus_Jakarta_Sans'] font-semibold" href="#">SEO Tools</a>
+<a class="text-slate-600 hover:text-blue-500 transition-colors font-['Plus_Jakarta_Sans'] font-semibold" href="#">Analytics</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-surface-container-low rounded-full">
+<span class="material-symbols-outlined text-outline text-sm">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-sm w-40" placeholder="Tìm kiếm công cụ..." type="text"/>
+</div>
+<button class="material-symbols-outlined p-2 text-slate-600 hover:bg-slate-50 rounded-lg transition-all">notifications</button>
+<button class="material-symbols-outlined p-2 text-slate-600 hover:bg-slate-50 rounded-lg transition-all">settings</button>
+<button class="bg-primary-container text-on-primary-container px-4 py-2 rounded-full font-semibold text-sm active:scale-95 duration-200 shadow-md">Upgrade Pro</button>
+<div class="w-8 h-8 rounded-full overflow-hidden border-2 border-primary-fixed">
+<img alt="User Profile Avatar" class="w-full h-full object-cover" data-alt="Professional user profile headshot" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDdKlb7EQriHl96CC9mwxmdfX6tHZ0DEWLHm4AnNKBa3lWlYGCymy9w0Mz1b6BVFP-zK-_3ZY_zEl2tGx-ZKUQcmsjCLErn8JlfrbmHXEUHerth092oOMJ2oZTddO86a9fPj71T5xaWR10tMLp3f1_DFBBu5YusCCrICyEBON4ncs-sGjFdU3EPTWICLwKuL4-UgEEptVkY9EndXO8ENm1qqE9VwOrAA1f780745nax6jFvxkaSfL_xW8s_3YqK5FArr-dOiEyw3sxZ"/>
+</div>
+</div>
+</nav>
+<main class="pt-24 pb-16 px-6 max-w-7xl mx-auto">
+<!-- Header Section -->
+<header class="mb-10">
+<div class="flex items-center gap-2 text-primary font-medium mb-2">
+<span class="material-symbols-outlined text-sm">arrow_back</span>
+<span class="text-sm">Quay lại SEO Tools</span>
+</div>
+<h1 class="text-4xl font-extrabold tracking-tight text-on-surface">Tạo mã QR thông minh</h1>
+<p class="text-on-surface-variant mt-2 text-lg">Chuyển đổi URL, văn bản hoặc thông tin liên hệ thành mã QR thương hiệu chỉ trong vài giây.</p>
+</header>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+<!-- Left Side: Customization Form -->
+<div class="lg:col-span-7 space-y-6">
+<!-- Content Input Card -->
+<section class="bg-surface-container-lowest p-8 rounded-2xl shadow-sm border border-outline-variant/10">
+<div class="flex items-center gap-3 mb-6">
+<div class="p-2 bg-primary/10 rounded-lg">
+<span class="material-symbols-outlined text-primary">link</span>
+</div>
+<h2 class="text-xl font-bold">1. Nội dung mã QR</h2>
+</div>
+<div class="space-y-4">
+<label class="block">
+<span class="text-sm font-semibold text-on-surface-variant mb-2 block">Nhập URL hoặc Văn bản</span>
+<textarea class="w-full rounded-xl border-outline-variant bg-surface focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all p-4 text-on-surface" placeholder="Ví dụ: https://talentos.ai/job/frontend-developer" rows="3"></textarea>
+</label>
+<div class="flex gap-2">
+<button class="px-4 py-2 rounded-full bg-surface-container text-on-secondary-container text-xs font-semibold hover:bg-secondary-container transition-colors">Dán URL</button>
+<button class="px-4 py-2 rounded-full bg-surface-container text-on-secondary-container text-xs font-semibold hover:bg-secondary-container transition-colors">Tải lên Vcard</button>
+</div>
+</div>
+</section>
+<!-- Customization Options Grid -->
+<section class="bg-surface-container-lowest p-8 rounded-2xl shadow-sm border border-outline-variant/10">
+<div class="flex items-center gap-3 mb-6">
+<div class="p-2 bg-tertiary/10 rounded-lg">
+<span class="material-symbols-outlined text-tertiary">palette</span>
+</div>
+<h2 class="text-xl font-bold">2. Tùy chỉnh thiết kế</h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<!-- Colors -->
+<div class="space-y-4">
+<h3 class="text-sm font-bold text-on-surface-variant uppercase tracking-wider">Màu sắc</h3>
+<div class="flex flex-wrap gap-3">
+<button class="w-10 h-10 rounded-full border-4 border-white shadow-md bg-[#000000] ring-2 ring-primary"></button>
+<button class="w-10 h-10 rounded-full border-4 border-white shadow-md bg-[#0058be]"></button>
+<button class="w-10 h-10 rounded-full border-4 border-white shadow-md bg-[#924700]"></button>
+<button class="w-10 h-10 rounded-full border-4 border-white shadow-md bg-[#ba1a1a]"></button>
+<div class="w-10 h-10 rounded-full border-2 border-dashed border-outline-variant flex items-center justify-center cursor-pointer">
+<span class="material-symbols-outlined text-sm text-outline">add</span>
+</div>
+</div>
+</div>
+<!-- Logo Selection -->
+<div class="space-y-4">
+<h3 class="text-sm font-bold text-on-surface-variant uppercase tracking-wider">Logo ở giữa</h3>
+<div class="flex items-center gap-4">
+<div class="w-16 h-16 rounded-xl border-2 border-dashed border-outline-variant flex flex-col items-center justify-center bg-surface hover:bg-surface-container-low transition-colors cursor-pointer group">
+<span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors">upload_file</span>
+<span class="text-[10px] text-outline mt-1">Tải lên</span>
+</div>
+<div class="flex gap-2">
+<div class="w-12 h-12 rounded-lg bg-surface-container border border-outline-variant/30 flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all">
+<img alt="Social Icon" class="w-6 h-6 object-contain" data-alt="Social media logo placeholder" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBmq5nAMDImaJewYHOtc_uA9mOhr6JPAK-6FieP9uVaH1m4aYJ72R2IxEqxfzwqSn7M3d54hBSwBwFCofhx5BIqxeUvPz9kvQWlvrE28sLe009V8fmZO1pZBS_aGITU1ILxRdu_AoB4XLYnUeqhj9N81NwZcnBTs-gSoV8AtUMN76EwXTvkJrHnpj_PpgD4zVusvs916DM6V_D5M1oN-6Cn39cKzxD8Rcvr2CqR2tJ-D-3cNOWk-U2PqOo6D32-gaeJBJYgzs2CQN7w"/>
+</div>
+<div class="w-12 h-12 rounded-lg bg-surface-container border border-outline-variant/30 flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all">
+<img alt="Social Icon" class="w-6 h-6 object-contain" data-alt="Brand logo placeholder" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBxc-rC2fesvypwyjfVx6ZhFYUFlKMXn8vPAYDh8CzPHNaE4mIBFP7fJc6sqkNH24KfptY0-N_03SKjAvdyYRaj6H11jKqD0s1YWiOy-SMGImZcc8mGkhTpTsnZtLo44G2RLGeRoupHNkBSZofwIl2WwhAfJS0MKuEraTjlEjMHLvYF5ONsxMt6IJnIph82N56S8PmRWDyFBSZ2QrbTeoPKuiCzdjLJIvTWrnNkbueUwgNj2ke5WoO59spenaLBOIoqNsHESaYmREIX"/>
+</div>
+</div>
+</div>
+</div>
+<!-- Size & Resolution -->
+<div class="space-y-4 md:col-span-2">
+<h3 class="text-sm font-bold text-on-surface-variant uppercase tracking-wider">Kích thước &amp; Độ phân giải</h3>
+<div class="flex items-center gap-6">
+<input class="w-full h-2 bg-surface-container rounded-lg appearance-none cursor-pointer accent-primary" type="range"/>
+<span class="text-sm font-bold text-primary w-20">1024 x 1024</span>
+</div>
+</div>
+</div>
+</section>
+<!-- AI Smart Suggestion -->
+<div class="bg-surface-container-highest p-4 rounded-xl flex items-start gap-4 border border-primary/10">
+<span class="material-symbols-outlined text-primary-container" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<div>
+<h4 class="text-sm font-bold text-primary-container">Gợi ý AI</h4>
+<p class="text-xs text-on-surface-variant mt-1">Dựa trên URL của bạn, chúng tôi gợi ý sử dụng màu <span class="font-bold text-primary">#0058be</span> và chèn logo TalentOS để tăng 40% tỷ lệ quét.</p>
+</div>
+</div>
+</div>
+<!-- Right Side: Preview -->
+<div class="lg:col-span-5">
+<div class="sticky top-24">
+<div class="bg-surface-container-lowest rounded-2xl shadow-xl overflow-hidden border border-outline-variant/20">
+<div class="bg-surface-container-low px-6 py-4 flex justify-between items-center">
+<h2 class="font-bold text-on-surface">Xem trước trực tiếp</h2>
+<span class="flex items-center gap-1.5 px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-[10px] font-bold uppercase tracking-widest">
+<span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span> Sẵn sàng
+                            </span>
+</div>
+<div class="p-10 flex flex-col items-center qr-preview-canvas">
+<div class="relative p-6 bg-white rounded-2xl shadow-2xl border border-slate-100">
+<!-- Mock QR Code -->
+<div class="w-64 h-64 bg-slate-900 rounded-lg relative overflow-hidden">
+<div class="absolute inset-0 grid grid-cols-12 grid-rows-12 gap-1 p-2">
+<!-- QR Patterns Mockup -->
+<div class="col-span-4 row-span-4 border-4 border-white rounded-sm"></div>
+<div class="col-start-9 col-span-4 row-span-4 border-4 border-white rounded-sm"></div>
+<div class="row-start-9 col-span-4 row-span-4 border-4 border-white rounded-sm"></div>
+<div class="col-start-5 row-start-5 col-span-4 row-span-4 flex items-center justify-center">
+<div class="w-12 h-12 bg-white rounded-lg flex items-center justify-center p-1">
+<img alt="QR Center Logo" class="w-full h-full object-contain" data-alt="Center logo for QR code" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCOHUtVsFGWmvpFRJnypBW3Ls6p7ICZ4DoLEocF5ueW0Dwjn3yqlIuxOEZ5Bf9WVpdVQ_MXW_k94nGyhf-YC89BXP4uQtFROtGGmKIAKpOvg8Z2OC4Qx8lZTq3N2YZqAF1NXjVD6NTlj51AVNLTnNj6nNdnK8H7ZMSQJwOsDO21MVF16-RmP3I1J9Rstn1WdaaWqavoeSg2nSpXD1zqLqeikNAnm-mY2Zzv1tTknI55Ni6hpFFiWeMohwhav3xF9NtqudxXiHGEGvfg"/>
+</div>
+</div>
+<!-- Random dots -->
+<div class="col-start-6 row-start-2 w-2 h-2 bg-white rounded-full"></div>
+<div class="col-start-7 row-start-3 w-2 h-2 bg-white rounded-full"></div>
+<div class="col-start-2 row-start-6 w-2 h-2 bg-white rounded-full"></div>
+<div class="col-start-10 row-start-10 w-2 h-2 bg-white rounded-full"></div>
+</div>
+</div>
+</div>
+<div class="mt-10 w-full space-y-4">
+<button class="w-full py-4 bg-gradient-to-r from-primary to-primary-container text-white rounded-xl font-bold text-lg shadow-lg shadow-primary/20 hover:shadow-xl transition-all flex items-center justify-center gap-3 active:scale-95">
+<span class="material-symbols-outlined">download</span>
+                                    Tải xuống QR (.PNG)
+                                </button>
+<div class="grid grid-cols-2 gap-3">
+<button class="py-3 px-4 bg-surface border border-outline-variant text-on-surface-variant rounded-xl font-semibold text-sm hover:bg-surface-container-low transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-sm">slide_library</span>
+                                        Xuất SVG
+                                    </button>
+<button class="py-3 px-4 bg-surface border border-outline-variant text-on-surface-variant rounded-xl font-semibold text-sm hover:bg-surface-container-low transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-sm">print</span>
+                                        In mã QR
+                                    </button>
+</div>
+</div>
+</div>
+<div class="bg-primary/5 p-4 mx-6 mb-6 rounded-xl border border-primary/10">
+<p class="text-xs text-center text-primary font-medium">Định dạng khuyến nghị: PNG (2000x2000px) cho chất lượng in ấn tốt nhất.</p>
+</div>
+</div>
+<!-- Scan Stats (Micro-interactions) -->
+<div class="mt-6 flex items-center justify-center gap-8 px-4">
+<div class="text-center">
+<p class="text-[10px] uppercase font-bold text-outline-variant tracking-widest">Độ quét</p>
+<p class="text-lg font-bold text-on-surface">Tối ưu</p>
+</div>
+<div class="w-px h-8 bg-outline-variant/30"></div>
+<div class="text-center">
+<p class="text-[10px] uppercase font-bold text-outline-variant tracking-widest">Phức tạp</p>
+<p class="text-lg font-bold text-on-surface">Thấp</p>
+</div>
+<div class="w-px h-8 bg-outline-variant/30"></div>
+<div class="text-center">
+<p class="text-[10px] uppercase font-bold text-outline-variant tracking-widest">Lỗi (ECC)</p>
+<p class="text-lg font-bold text-on-surface">7%</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="w-full mt-auto bg-[#f2f3ff] flex flex-col md:flex-row justify-between items-center px-8 py-12 gap-6">
+<div>
+<span class="font-['Plus_Jakarta_Sans'] font-bold text-slate-900 text-lg">TalentOS</span>
+<p class="font-['Inter'] text-sm leading-relaxed text-slate-500 mt-2">© 2024 TalentOS AI Recruitment Platform. All rights reserved.</p>
+</div>
+<div class="flex flex-wrap justify-center gap-8">
+<a class="text-slate-500 hover:text-blue-500 transition-colors text-sm" href="#">Privacy Policy</a>
+<a class="text-slate-500 hover:text-blue-500 transition-colors text-sm" href="#">Terms of Service</a>
+<a class="text-slate-500 hover:text-blue-500 transition-colors text-sm" href="#">API Documentation</a>
+<a class="text-slate-500 hover:text-blue-500 transition-colors text-sm" href="#">Help Center</a>
+<a class="text-slate-500 hover:text-blue-500 transition-colors text-sm" href="#">Contact Support</a>
+</div>
+</footer>
+</body></html>

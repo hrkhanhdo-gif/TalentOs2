@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+
+<html class="light" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Công cụ Tạo CV AI - TalentOS</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #faf8ff;
+        }
+        .font-headline {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              colors: {
+                "error-container": "#ffdad6",
+                "surface-dim": "#d2d9f4",
+                "on-error": "#ffffff",
+                "surface": "#faf8ff",
+                "surface-tint": "#005ac2",
+                "secondary": "#495e8a",
+                "inverse-surface": "#283044",
+                "on-background": "#131b2e",
+                "surface-variant": "#dae2fd",
+                "on-surface": "#131b2e",
+                "secondary-fixed": "#d8e2ff",
+                "tertiary": "#924700",
+                "tertiary-fixed": "#ffdcc6",
+                "secondary-container": "#b6ccff",
+                "inverse-on-surface": "#eef0ff",
+                "surface-container-highest": "#dae2fd",
+                "on-secondary": "#ffffff",
+                "on-primary-container": "#fefcff",
+                "tertiary-fixed-dim": "#ffb786",
+                "on-surface-variant": "#424754",
+                "background": "#faf8ff",
+                "on-tertiary-fixed-variant": "#723600",
+                "on-tertiary": "#ffffff",
+                "on-primary-fixed": "#001a42",
+                "tertiary-container": "#b75b00",
+                "on-tertiary-container": "#fffbff",
+                "error": "#ba1a1a",
+                "surface-variant": "#dae2fd",
+                "surface-container-lowest": "#ffffff",
+                "surface-container": "#eaedff",
+                "primary-container": "#2170e4",
+                "outline-variant": "#c2c6d6",
+                "primary": "#0058be",
+                "on-error-container": "#93000a",
+                "secondary-fixed-dim": "#b1c6f9",
+                "primary-fixed": "#d8e2ff",
+                "surface-container-low": "#f2f3ff",
+                "primary-fixed-dim": "#adc6ff",
+                "surface-container-high": "#e2e7ff",
+                "on-tertiary-fixed": "#311400",
+                "on-primary": "#ffffff",
+                "surface-bright": "#faf8ff",
+                "inverse-primary": "#adc6ff",
+                "outline": "#727785",
+                "on-secondary-container": "#405682",
+                "on-primary-fixed-variant": "#004395",
+                "on-secondary-fixed": "#001a42",
+                "on-secondary-fixed-variant": "#304671"
+              },
+              fontFamily: {
+                "headline": ["Plus Jakarta Sans"],
+                "body": ["Inter"],
+                "label": ["Inter"]
+              },
+              borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "2xl": "1rem", "3xl": "1.5rem", "full": "9999px"},
+            },
+          },
+        }
+    </script>
+</head>
+<body class="bg-surface text-on-surface flex min-h-screen overflow-hidden">
+<!-- SideNavBar -->
+<aside class="h-screen w-64 left-0 sticky bg-[#f2f3ff] flex flex-col p-6 space-y-4 font-body text-sm hidden md:flex shrink-0">
+<div class="flex items-center gap-3 mb-8">
+<div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined" data-icon="auto_awesome">auto_awesome</span>
+</div>
+<div>
+<h1 class="font-headline font-bold text-blue-700 leading-tight">CV Studio</h1>
+<p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">AI-Powered Editor</p>
+</div>
+</div>
+<nav class="flex-1 space-y-2">
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-white/50 transition-transform hover:translate-x-1 rounded-xl" href="#">
+<span class="material-symbols-outlined" data-icon="description">description</span>
+<span>My Documents</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 bg-white text-blue-700 rounded-xl shadow-sm transition-transform hover:translate-x-1" href="#">
+<span class="material-symbols-outlined" data-icon="edit_note">edit_note</span>
+<span class="font-semibold">Editor</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-white/50 transition-transform hover:translate-x-1 rounded-xl" href="#">
+<span class="material-symbols-outlined" data-icon="auto_awesome">auto_awesome</span>
+<span>AI Assistant</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-white/50 transition-transform hover:translate-x-1 rounded-xl" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span>History</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-white/50 transition-transform hover:translate-x-1 rounded-xl" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span>Settings</span>
+</a>
+</nav>
+<div class="mt-auto pt-6 border-t border-slate-200/50">
+<div class="bg-primary/10 rounded-2xl p-4 mb-4">
+<p class="text-xs font-semibold text-primary mb-2">Pro Plan</p>
+<p class="text-[11px] text-on-surface-variant leading-relaxed mb-3">Mở khóa tính năng AI nâng cao &amp; Xuất PDF chất lượng cao.</p>
+<button class="w-full py-2 bg-primary text-on-primary rounded-lg text-xs font-bold hover:opacity-90 transition-opacity">Upgrade Pro</button>
+</div>
+<a class="flex items-center gap-3 px-4 py-2 text-slate-600 hover:bg-white/50 rounded-xl transition-transform hover:translate-x-1" href="#">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+<span>Help Center</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 flex flex-col h-screen overflow-hidden">
+<!-- TopNavBar -->
+<header class="w-full top-0 sticky bg-[#faf8ff] backdrop-blur-xl flex justify-between items-center px-8 py-4 max-w-full z-20">
+<div class="flex items-center gap-6">
+<span class="text-xl font-headline font-bold text-blue-700">TalentOS</span>
+<nav class="hidden lg:flex items-center gap-8 font-headline tracking-tight text-sm">
+<a class="text-slate-500 hover:text-blue-600" href="#">Dashboard</a>
+<a class="text-blue-700 border-b-2 border-blue-600 pb-1 font-semibold" href="#">CV Builder</a>
+<a class="text-slate-500 hover:text-blue-600" href="#">AI Optimizer</a>
+<a class="text-slate-500 hover:text-blue-600" href="#">Templates</a>
+<a class="text-slate-500 hover:text-blue-600" href="#">Analytics</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 text-slate-500 hover:bg-blue-50/50 rounded-full transition-colors relative">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full border-2 border-surface"></span>
+</button>
+<button class="p-2 text-slate-500 hover:bg-blue-50/50 rounded-full transition-colors">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<div class="h-8 w-px bg-slate-200 mx-2"></div>
+<button class="bg-primary text-on-primary px-6 py-2.5 rounded-full font-headline font-bold text-sm flex items-center gap-2 hover:opacity-90 active:scale-95 transition-all shadow-md shadow-primary/20">
+<span>Export CV</span>
+<span class="material-symbols-outlined text-sm" data-icon="file_download">file_download</span>
+</button>
+<img alt="User profile avatar" class="w-10 h-10 rounded-full border-2 border-white shadow-sm object-cover ml-2" data-alt="Modern professional headshot of a smiling man" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJZNhnYPYDVZUFBgnrbWb8NxIh_RSTWmFl-XrBwJ0ibLzvUbYlJhKwLyW2Y0p10OhhDoactVblqF5H0wuqF_06SBZZcSXjlWnUzgyaKeqjIgWTEbeWetse36aZKzypmQhBsRsk2B-AJKkwLEv7-zSFClDksfU-_Z2lmpuMo2pgNeaR3ZnXX7BEmnVohEb6rB7PTtyhml4Ic_j9DSwR-TnhFt4qD90rMl04zsjyez09Bq7ibBZlgIC-uFsLYTCRMNeLexnXuzM-Rgss"/>
+</div>
+</header>
+<!-- Workspace -->
+<div class="flex-1 flex overflow-hidden p-6 gap-6 bg-[#f8faff]">
+<!-- Left: CV Editor -->
+<div class="flex-1 overflow-y-auto space-y-8 pr-4 custom-scrollbar">
+<div class="mb-8">
+<h2 class="text-3xl font-headline font-extrabold text-on-surface tracking-tight">Công cụ Tạo CV AI - TalentOS</h2>
+<p class="text-on-surface-variant font-body mt-2">Xây dựng hồ sơ chuyên nghiệp của bạn với sự hỗ trợ từ trí tuệ nhân tạo.</p>
+</div>
+<!-- Section: Personal Info -->
+<section class="bg-surface-container-lowest rounded-3xl p-8 shadow-sm">
+<div class="flex items-center justify-between mb-6">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-primary/5 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+</div>
+<h3 class="text-xl font-headline font-bold">Thông tin Cá nhân</h3>
+</div>
+<span class="text-xs text-primary font-bold bg-primary/10 px-3 py-1 rounded-full">Hoàn tất</span>
+</div>
+<div class="grid grid-cols-2 gap-6">
+<div class="space-y-2">
+<label class="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Họ và Tên</label>
+<input class="w-full bg-surface-container-low border-none rounded-2xl px-5 py-3 focus:ring-2 focus:ring-primary/20 transition-all font-body" type="text" value="Nguyễn Minh Anh"/>
+</div>
+<div class="space-y-2">
+<label class="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Vị trí ứng tuyển</label>
+<input class="w-full bg-surface-container-low border-none rounded-2xl px-5 py-3 focus:ring-2 focus:ring-primary/20 transition-all font-body" type="text" value="Senior Product Designer"/>
+</div>
+<div class="space-y-2">
+<label class="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Email</label>
+<input class="w-full bg-surface-container-low border-none rounded-2xl px-5 py-3 focus:ring-2 focus:ring-primary/20 transition-all font-body" type="email" value="minhanh.design@gmail.com"/>
+</div>
+<div class="space-y-2">
+<label class="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Số điện thoại</label>
+<input class="w-full bg-surface-container-low border-none rounded-2xl px-5 py-3 focus:ring-2 focus:ring-primary/20 transition-all font-body" type="text" value="+84 901 234 567"/>
+</div>
+</div>
+</section>
+<!-- Section: Experience -->
+<section class="bg-surface-container-lowest rounded-3xl p-8 shadow-sm">
+<div class="flex items-center justify-between mb-8">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-primary/5 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" data-icon="work">work</span>
+</div>
+<h3 class="text-xl font-headline font-bold">Kinh nghiệm làm việc</h3>
+</div>
+<button class="text-primary text-sm font-bold flex items-center gap-1 hover:underline">
+<span class="material-symbols-outlined text-lg" data-icon="add">add</span>
+                            Thêm mới
+                        </button>
+</div>
+<div class="space-y-8">
+<div class="relative pl-6 border-l-2 border-primary/20">
+<div class="absolute -left-[9px] top-0 w-4 h-4 bg-primary rounded-full border-4 border-white shadow-sm"></div>
+<div class="flex justify-between items-start mb-2">
+<div>
+<h4 class="font-bold text-on-surface">Senior UX Designer</h4>
+<p class="text-sm text-primary font-semibold">Công ty Công nghệ VinTech • 2021 - Hiện tại</p>
+</div>
+<button class="p-2 text-slate-400 hover:text-error hover:bg-error-container/20 rounded-lg transition-colors">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+<textarea class="w-full bg-surface-container-low border-none rounded-2xl px-5 py-4 focus:ring-2 focus:ring-primary/20 transition-all font-body text-sm leading-relaxed h-32" placeholder="Mô tả công việc và thành tựu của bạn...">- Thiết kế quy trình người dùng và wireframe cho các dự án fintech quy mô lớn.
+- Dẫn dắt nhóm thiết kế 5 người trong quá trình rebranding sản phẩm.
+- Giảm tỷ lệ thoát trang web chính thức 25% thông qua tối ưu hóa UX.</textarea>
+<div class="mt-3 flex gap-2">
+<button class="flex items-center gap-2 px-3 py-1.5 bg-tertiary-fixed text-on-tertiary-fixed-variant rounded-full text-[11px] font-bold hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-sm" data-icon="auto_awesome">auto_awesome</span>
+                                    AI Rewrite
+                                </button>
+<button class="flex items-center gap-2 px-3 py-1.5 bg-secondary-fixed text-on-secondary-fixed-variant rounded-full text-[11px] font-bold hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-sm" data-icon="spellcheck">spellcheck</span>
+                                    Check Grammar
+                                </button>
+</div>
+</div>
+</div>
+</section>
+<!-- Section: Skills -->
+<section class="bg-surface-container-lowest rounded-3xl p-8 shadow-sm">
+<div class="flex items-center gap-3 mb-6">
+<div class="w-10 h-10 rounded-xl bg-primary/5 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" data-icon="bolt">bolt</span>
+</div>
+<h3 class="text-xl font-headline font-bold">Kỹ năng</h3>
+</div>
+<div class="flex flex-wrap gap-3">
+<div class="flex items-center gap-2 bg-primary/5 px-4 py-2 rounded-full border border-primary/10">
+<span class="text-sm font-semibold text-primary">Figma</span>
+<span class="material-symbols-outlined text-sm cursor-pointer" data-icon="close">close</span>
+</div>
+<div class="flex items-center gap-2 bg-primary/5 px-4 py-2 rounded-full border border-primary/10">
+<span class="text-sm font-semibold text-primary">User Research</span>
+<span class="material-symbols-outlined text-sm cursor-pointer" data-icon="close">close</span>
+</div>
+<div class="flex items-center gap-2 bg-primary/5 px-4 py-2 rounded-full border border-primary/10">
+<span class="text-sm font-semibold text-primary">Tailwind CSS</span>
+<span class="material-symbols-outlined text-sm cursor-pointer" data-icon="close">close</span>
+</div>
+<div class="flex items-center gap-2 bg-primary/5 px-4 py-2 rounded-full border border-primary/10">
+<span class="text-sm font-semibold text-primary">Prototyping</span>
+<span class="material-symbols-outlined text-sm cursor-pointer" data-icon="close">close</span>
+</div>
+<button class="flex items-center gap-1 px-4 py-2 border border-dashed border-slate-300 rounded-full text-sm text-slate-500 hover:border-primary hover:text-primary transition-all">
+<span class="material-symbols-outlined text-sm" data-icon="add">add</span>
+                            Thêm kỹ năng
+                        </button>
+</div>
+</section>
+</div>
+<!-- Right: AI Optimizer Sidebar -->
+<aside class="w-[380px] flex flex-col gap-6 shrink-0">
+<!-- Optimization Score -->
+<div class="bg-surface-container-lowest rounded-3xl p-8 shadow-sm border border-primary/5 relative overflow-hidden">
+<div class="absolute top-0 right-0 p-4 opacity-10">
+<span class="material-symbols-outlined text-6xl" data-icon="auto_awesome">auto_awesome</span>
+</div>
+<h4 class="font-headline font-bold text-lg mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-icon="analytics">analytics</span>
+                        Chỉ số Tối ưu hóa
+                    </h4>
+<div class="flex items-center justify-center mb-6">
+<div class="relative flex items-center justify-center">
+<svg class="w-32 h-32 transform -rotate-90">
+<circle class="text-surface-container-low" cx="64" cy="64" fill="transparent" r="58" stroke="currentColor" stroke-width="8"></circle>
+<circle class="text-primary" cx="64" cy="64" fill="transparent" r="58" stroke="currentColor" stroke-dasharray="364.4" stroke-dashoffset="54.6" stroke-width="8"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="text-3xl font-headline font-extrabold text-on-surface">85%</span>
+<span class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Tuyệt vời</span>
+</div>
+</div>
+</div>
+<div class="space-y-3">
+<div class="flex justify-between text-xs font-bold text-slate-500">
+<span>Mức độ phù hợp JD</span>
+<span class="text-primary">92%</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container-low rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[92%]"></div>
+</div>
+</div>
+<button class="w-full mt-8 py-3.5 bg-primary text-on-primary rounded-2xl font-headline font-bold flex items-center justify-center gap-2 shadow-lg shadow-primary/25 hover:-translate-y-0.5 transition-all">
+<span class="material-symbols-outlined" data-icon="bolt">bolt</span>
+                        AI Optimize Now
+                    </button>
+</div>
+<!-- AI Suggestions -->
+<div class="bg-surface-container-lowest rounded-3xl p-6 shadow-sm border border-tertiary/5">
+<h4 class="font-headline font-bold text-lg mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary" data-icon="tips_and_updates">tips_and_updates</span>
+                        Gợi ý từ AI
+                    </h4>
+<div class="space-y-4">
+<div class="bg-tertiary/5 p-4 rounded-2xl border-l-4 border-tertiary">
+<p class="text-xs font-bold text-tertiary mb-1 uppercase tracking-tighter">Cải thiện nội dung</p>
+<p class="text-sm text-on-surface-variant leading-relaxed">Sử dụng nhiều động từ mạnh hơn trong phần kinh nghiệm để làm nổi bật kỹ năng quản lý nhóm.</p>
+</div>
+<div class="bg-primary/5 p-4 rounded-2xl border-l-4 border-primary">
+<p class="text-xs font-bold text-primary mb-1 uppercase tracking-tighter">Từ khóa thiếu hụt</p>
+<p class="text-sm text-on-surface-variant leading-relaxed">Hãy thêm các từ khóa: <b>Design System</b>, <b>Accessibility</b> để khớp hơn với JD.</p>
+</div>
+</div>
+</div>
+<!-- Job Matching -->
+<div class="bg-surface-container-low rounded-3xl p-6 flex-1 overflow-y-auto">
+<h4 class="font-headline font-bold text-sm text-slate-500 mb-4 uppercase tracking-widest">So sánh với JD</h4>
+<div class="bg-white rounded-2xl p-4 shadow-sm">
+<div class="flex items-center gap-3 mb-3">
+<img alt="Company Logo" class="w-8 h-8 rounded-lg object-contain" data-alt="Modern tech company logo icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDrs5_OcmdhoQn_Ml5PLwzB_8P4Soo_3ynyAJmZXJxRh4SVLA_1o_QDgD21jtnExv36PVtuhY3mar6CYfNx2I6eQxwdBwvbn1N3Oo4J7g0eDy_lL9qMGvhk6bPm17sY9utKT13nTQH4xbwCNMa9SwtXXhkti0F5JC_GYFNTkvGmau3yGHXjZD71kVjsLkCRQum8aLv93-lwP7GaxhHqOvD4ouc0-0Fc4zGbXmsDl0AaOl_8OhH1DIxJQc6u4prKgvVxDZubb7nBXWVQ"/>
+<div>
+<h5 class="font-bold text-sm">Product Designer</h5>
+<p class="text-[11px] text-slate-500">Google Inc.</p>
+</div>
+</div>
+<p class="text-xs text-on-surface-variant line-clamp-3 leading-relaxed mb-3">
+                            Chúng tôi đang tìm kiếm một Product Designer xuất sắc để gia nhập đội ngũ thiết kế trải nghiệm người dùng toàn cầu...
+                        </p>
+<div class="flex items-center gap-2">
+<span class="px-2 py-1 bg-green-100 text-green-700 text-[10px] font-bold rounded">Remote</span>
+<span class="px-2 py-1 bg-blue-100 text-blue-700 text-[10px] font-bold rounded">$4k - $6k</span>
+</div>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<!-- Contextual FAB (Only for main task screens) -->
+<button class="fixed bottom-10 right-10 w-16 h-16 bg-primary text-on-primary rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-90 transition-all z-50">
+<span class="material-symbols-outlined text-3xl" data-icon="chat_bubble" style="font-variation-settings: 'FILL' 1;">chat_bubble</span>
+</button>
+</body></html>

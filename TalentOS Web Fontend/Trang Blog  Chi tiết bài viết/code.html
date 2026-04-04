@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+
+<html class="light" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Chi tiết bài viết | TalentOS</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-primary": "#ffffff",
+              "surface-container": "#eaedff",
+              "on-surface-variant": "#424754",
+              "on-primary-fixed": "#001a42",
+              "surface-container-highest": "#dae2fd",
+              "surface-bright": "#faf8ff",
+              "surface-dim": "#d2d9f4",
+              "surface-container-low": "#f2f3ff",
+              "on-secondary-fixed": "#001a42",
+              "on-primary-container": "#fefcff",
+              "tertiary-fixed": "#ffdcc6",
+              "tertiary-fixed-dim": "#ffb786",
+              "on-tertiary-container": "#fffbff",
+              "surface-container-lowest": "#ffffff",
+              "secondary-container": "#b6ccff",
+              "inverse-on-surface": "#eef0ff",
+              "surface-tint": "#005ac2",
+              "primary-fixed": "#d8e2ff",
+              "on-secondary-fixed-variant": "#304671",
+              "on-error-container": "#93000a",
+              "error-container": "#ffdad6",
+              "on-background": "#131b2e",
+              "primary": "#0058be",
+              "on-secondary": "#ffffff",
+              "on-primary-fixed-variant": "#004395",
+              "tertiary-container": "#b75b00",
+              "surface-container-high": "#e2e7ff",
+              "secondary-fixed": "#d8e2ff",
+              "inverse-surface": "#283044",
+              "background": "#faf8ff",
+              "primary-container": "#2170e4",
+              "on-tertiary-fixed": "#311400",
+              "on-error": "#ffffff",
+              "surface-variant": "#dae2fd",
+              "error": "#ba1a1a",
+              "secondary": "#495e8a",
+              "on-tertiary": "#ffffff",
+              "primary-fixed-dim": "#adc6ff",
+              "outline": "#727785",
+              "on-tertiary-fixed-variant": "#723600",
+              "surface": "#faf8ff",
+              "on-surface": "#131b2e",
+              "outline-variant": "#c2c6d6",
+              "on-secondary-container": "#405682",
+              "inverse-primary": "#adc6ff",
+              "tertiary": "#924700",
+              "secondary-fixed-dim": "#b1c6f9"
+            },
+            fontFamily: {
+              "headline": ["Plus Jakarta Sans"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "2xl": "1rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .prose-custom h2 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            font-size: 1.875rem;
+            color: #131b2e;
+            margin-top: 2.5rem;
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+        }
+        .prose-custom h3 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 600;
+            font-size: 1.5rem;
+            color: #131b2e;
+            margin-top: 2rem;
+            margin-bottom: 0.75rem;
+        }
+        .prose-custom p {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.8;
+            color: #424754;
+            margin-bottom: 1.5rem;
+        }
+        .prose-custom blockquote {
+            border-left: 4px solid #0058be;
+            padding-left: 1.5rem;
+            font-style: italic;
+            color: #131b2e;
+            background: #f2f3ff;
+            padding: 2rem;
+            border-radius: 0 1rem 1rem 0;
+            margin: 2.5rem 0;
+        }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-background">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-[#ffffff]/80 dark:bg-[#0f172a]/80 backdrop-blur-xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-none">
+<div class="flex justify-between items-center px-8 py-4 max-w-7xl mx-auto font-['Plus_Jakarta_Sans'] tracking-tight">
+<div class="text-xl font-bold text-[#0058be] dark:text-[#ffffff]">TalentOS</div>
+<div class="hidden md:flex space-x-8 items-center">
+<a class="text-slate-600 dark:text-slate-400 hover:text-[#0058be] transition-all duration-300" href="#">Giải pháp</a>
+<a class="text-slate-600 dark:text-slate-400 hover:text-[#0058be] transition-all duration-300" href="#">Ứng viên</a>
+<a class="text-[#0058be] dark:text-[#3B82F6] font-semibold border-b-2 border-[#0058be] pb-1" href="#">Blog</a>
+<a class="text-slate-600 dark:text-slate-400 hover:text-[#0058be] transition-all duration-300" href="#">Về chúng tôi</a>
+</div>
+<div class="flex items-center gap-4">
+<button class="px-5 py-2 rounded-full text-primary font-semibold hover:bg-[#f2f3ff] transition-all">Đăng nhập</button>
+<button class="px-5 py-2 rounded-full bg-primary-container text-white font-semibold shadow-lg shadow-primary/20 hover:scale-95 transition-transform">Dùng thử miễn phí</button>
+</div>
+</div>
+<div class="bg-[#f2f3ff] dark:bg-[#1e293b] h-[1px] w-full"></div>
+</nav>
+<main class="pt-24 pb-20 max-w-7xl mx-auto px-8">
+<!-- Breadcrumb -->
+<nav class="flex items-center gap-2 text-sm text-on-surface-variant mb-8 font-medium">
+<a class="hover:text-primary transition-colors" href="#">Home</a>
+<span class="material-symbols-outlined text-xs">chevron_right</span>
+<a class="hover:text-primary transition-colors" href="#">Blog</a>
+<span class="material-symbols-outlined text-xs">chevron_right</span>
+<span class="text-on-surface truncate max-w-[200px] md:max-w-none">Cách AI đang định hình lại tương lai của ngành tuyển dụng 2024</span>
+</nav>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-16">
+<!-- Article Content -->
+<article class="lg:col-span-8">
+<!-- Article Header -->
+<header class="mb-10">
+<div class="flex flex-wrap items-center gap-4 mb-6">
+<span class="px-3 py-1 bg-surface-container-highest text-primary text-xs font-bold uppercase tracking-wider rounded-lg">CÔNG NGHỆ &amp; AI</span>
+<div class="flex items-center gap-1.5 text-on-surface-variant text-sm">
+<span class="material-symbols-outlined text-base">schedule</span>
+                            8 phút đọc
+                        </div>
+</div>
+<h1 class="font-headline font-extrabold text-4xl md:text-5xl text-on-surface leading-tight tracking-tight mb-8">
+                        Cách AI đang định hình lại tương lai của ngành tuyển dụng 2024
+                    </h1>
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-6 py-6 border-y border-outline-variant/20">
+<div class="flex items-center gap-4">
+<img alt="Tác giả" class="w-12 h-12 rounded-full object-cover ring-2 ring-surface-container-low" data-alt="Avatar portrait of a professional male editor" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBpnTz9_JamHh_wx0m6bp4FiYfwDe235eM-iJXacoo4DZ0l5CTnDPLQ1mWhTAmQP-vLI--ge-HPtgMy6rpN86IL8OqRVz2TZWUZgACfGOZrLbvdLIHVsbtOxDt1WgxFjtM6Rhe99qfzwuit2dAuWMaV_WLX9JR69oYaqB5QL5n9fZ8mRs4jsyUXEXAlC3EIt6nUjtOh74siydWYk3YozgHZ2pXGtJOSXBlWINUuiXs5c0yh6NFIyhdwYS85sspx6YZrq79xsSv01CHP"/>
+<div>
+<p class="font-bold text-on-surface">Lê Hoàng Nam</p>
+<p class="text-xs text-on-surface-variant">Trưởng phòng Công nghệ Tuyển dụng • 24/05/2024</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<button class="p-2.5 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-primary-container hover:text-white transition-all">
+<span class="material-symbols-outlined text-xl">share</span>
+</button>
+<button class="p-2.5 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-primary-container hover:text-white transition-all">
+<span class="material-symbols-outlined text-xl" data-weight="fill">link</span>
+</button>
+<button class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-primary-container hover:text-white font-medium text-sm transition-all">
+<span class="material-symbols-outlined text-xl">bookmark</span>
+                                Lưu lại
+                            </button>
+</div>
+</div>
+</header>
+<!-- Featured Image -->
+<div class="mb-12">
+<img alt="AI in recruitment" class="w-full aspect-[2/1] object-cover rounded-2xl shadow-xl shadow-surface-container/20" data-alt="Modern abstract digital visualization of artificial intelligence networking" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZoQigDKH8PBBxfUtErTchDzkgg43ITdA0kQV2c2EumAr3mbRHLoQ31pMlQATmyLolN1cKsHGXBn9G1ex6W1fhWBRmX7vOlPJbT8baAUXpaCUDbFznSmrVhFCcu7fOiQ24O1WHTHKNfoGJvFRguJoSUKNnhtsNQALAX2qFwpxePzybQqCf4zGUinKVuxMVxaLVXv5rkVrvV7xXsqkUQgTJOO1OEOXy_CEyG8XpmAXmVkAWL-HERj4yh1qej6LbRA9cQWHB8cnnV_zx"/>
+</div>
+<!-- Main Content Body -->
+<div class="prose-custom">
+<p class="text-xl text-on-surface-variant/80 font-medium leading-relaxed italic">
+                        Trong năm 2024, trí tuệ nhân tạo (AI) không còn là một khái niệm xa vời mà đã trở thành "xương sống" của các quy trình tuyển dụng hiện đại. Từ việc lọc hồ sơ đến phỏng vấn, AI đang thay đổi cách chúng ta tìm kiếm tài năng.
+                    </p>
+<h2>1. Tự động hóa sàng lọc hồ sơ cấp độ chuyên sâu</h2>
+<p>
+                        Thay vì chỉ quét qua các từ khóa đơn giản, các hệ thống AI thế hệ mới tại TalentOS giờ đây có khả năng hiểu ngữ cảnh và kinh nghiệm thực tế của ứng viên. Hệ thống có thể đánh giá sự tương quan giữa các dự án cũ của ứng viên với yêu cầu công việc hiện tại của doanh nghiệp.
+                    </p>
+<p>
+                        Việc này không chỉ giúp giảm thiểu 70% thời gian của bộ phận HR mà còn đảm bảo tính công bằng, loại bỏ các thiên kiến vô hình trong quá trình lựa chọn bước đầu.
+                    </p>
+<blockquote>
+                        "Sức mạnh thực sự của AI không nằm ở chỗ thay thế con người, mà là giải phóng con người khỏi những công việc lặp đi lặp lại để họ có thể tập trung vào những tương tác mang tính chiến lược và cảm xúc hơn."
+                    </blockquote>
+<h2>2. Phỏng vấn ảo: Khi AI trở thành người phỏng vấn sơ loại</h2>
+<p>
+                        Các buổi phỏng vấn video không đồng bộ được hỗ trợ bởi AI đang trở nên phổ biến. AI có thể phân tích không chỉ nội dung câu trả lời mà còn cả tông giọng, biểu cảm khuôn mặt và sự tự tin của ứng viên.
+                    </p>
+<p>
+                        Điều này cho phép các doanh nghiệp quy mô lớn tiếp cận hàng ngàn ứng viên trong thời gian ngắn mà vẫn duy trì được chất lượng đánh giá tiêu chuẩn. Các ứng viên cũng linh hoạt hơn khi có thể thực hiện phỏng vấn vào bất cứ khung giờ nào họ thấy thoải mái nhất.
+                    </p>
+<h3>Ứng dụng của AI trong đánh giá kỹ năng mềm</h3>
+<p>
+                        Dựa trên các bài test tình huống (Gamified Assessments), AI phân tích cách ứng viên giải quyết vấn đề dưới áp lực, khả năng tư duy logic và kỹ năng làm việc nhóm thông qua các mô phỏng thực tế ảo.
+                    </p>
+</div>
+<!-- Post Tags -->
+<div class="flex flex-wrap gap-2 mt-16 pt-8 border-t border-outline-variant/20">
+<span class="px-4 py-1.5 bg-surface-container-low text-on-surface-variant text-sm rounded-full font-medium">#AI_Recruitment</span>
+<span class="px-4 py-1.5 bg-surface-container-low text-on-surface-variant text-sm rounded-full font-medium">#CongNghe2024</span>
+<span class="px-4 py-1.5 bg-surface-container-low text-on-surface-variant text-sm rounded-full font-medium">#TalentOS</span>
+<span class="px-4 py-1.5 bg-surface-container-low text-on-surface-variant text-sm rounded-full font-medium">#TuyenDung4.0</span>
+</div>
+</article>
+<!-- Sidebar -->
+<aside class="lg:col-span-4 space-y-12">
+<!-- Table of Contents -->
+<div class="bg-surface-container-lowest p-8 rounded-2xl border border-outline-variant/10 shadow-sm">
+<h4 class="font-headline font-bold text-lg text-on-surface mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">list_alt</span>
+                        Mục lục bài viết
+                    </h4>
+<ul class="space-y-4 text-sm text-on-surface-variant">
+<li class="hover:text-primary transition-colors cursor-pointer flex gap-3">
+<span class="text-primary font-bold">01.</span>
+                            Tự động hóa sàng lọc hồ sơ
+                        </li>
+<li class="hover:text-primary transition-colors cursor-pointer flex gap-3">
+<span class="text-primary font-bold">02.</span>
+                            Phỏng vấn ảo &amp; AI
+                        </li>
+<li class="ml-8 hover:text-primary transition-colors cursor-pointer list-disc">
+                            Đánh giá kỹ năng mềm qua AI
+                        </li>
+<li class="hover:text-primary transition-colors cursor-pointer flex gap-3">
+<span class="text-primary font-bold">03.</span>
+                            Tương lai ngành nhân sự
+                        </li>
+<li class="hover:text-primary transition-colors cursor-pointer flex gap-3">
+<span class="text-primary font-bold">04.</span>
+                            Lời kết
+                        </li>
+</ul>
+</div>
+<!-- Newsletter Card -->
+<div class="bg-primary-container p-8 rounded-2xl text-on-primary-container relative overflow-hidden group">
+<div class="absolute -right-10 -top-10 w-40 h-40 bg-white/10 rounded-full blur-3xl group-hover:scale-150 transition-transform duration-700"></div>
+<h4 class="font-headline font-bold text-xl mb-3 relative z-10">Bản tin Tài năng AI</h4>
+<p class="text-sm opacity-90 mb-6 relative z-10 leading-relaxed">
+                        Cập nhật những xu hướng công nghệ nhân sự mới nhất hàng tuần vào hộp thư của bạn.
+                    </p>
+<form class="space-y-3 relative z-10">
+<input class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl placeholder:text-white/60 focus:outline-none focus:ring-2 focus:ring-white/30 text-sm" placeholder="Email của bạn..." type="email"/>
+<button class="w-full py-3 bg-white text-primary font-bold rounded-xl hover:bg-surface-container-lowest transition-colors shadow-lg">Đăng ký ngay</button>
+</form>
+<p class="text-[10px] mt-4 opacity-70 italic relative z-10">Không spam. Bạn có thể hủy bất kỳ lúc nào.</p>
+</div>
+<!-- Related Posts -->
+<div class="space-y-6">
+<h4 class="font-headline font-bold text-lg text-on-surface">Bài viết liên quan</h4>
+<div class="flex gap-4 group cursor-pointer">
+<img alt="Related post" class="w-20 h-20 rounded-xl object-cover" data-alt="Modern workspace with colleagues collaborating" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCMH70qD0eui35qa0Ev0US_NsTvZL6P9ayZb5H2sUaH4Vfaa0cmb8bZXPnNwD9DuMO_wyXlzf3E9BZArQMyqI4gnKjgpTBKp-TLl2BjZm-GjKM9eO7ngchzypomsl6fTXEvtFDtPeCAgoVzx_cbq9MphmVSvNSBe5IiKBGMubJj29sL2mRBL3HNbKMFySrC7heqfCFYjDmpsBXwKBk-xSkp4cdfTR8pCD007tklYGMSVeiPtvGsPSd19S6r-d1DxBhXpKCigevQEA_7"/>
+<div>
+<h5 class="font-bold text-sm text-on-surface group-hover:text-primary transition-colors line-clamp-2">Xây dựng văn hóa doanh nghiệp trong kỷ nguyên số</h5>
+<p class="text-xs text-on-surface-variant mt-2">5 phút đọc • 12/05</p>
+</div>
+</div>
+<div class="flex gap-4 group cursor-pointer">
+<img alt="Related post" class="w-20 h-20 rounded-xl object-cover" data-alt="Digital analytic chart on a computer screen" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBCcgNkiLLLiX8Evs3FpLKH5OipZUIbg50ttMwV53Q7WlyFsP0OukHI9V-RZHUtjxYi7O3eRziiqVwn2gW38urPkzLIMsJFmrAxJyX96Vk22rdi9kenGS-M18EBG3lyhspR9G8kkyZfvzlO1bqABDcqh2X-_n9WGTCm-i5DmftaLtpWNKe191qMtc6z_umlFpSS704Z6fni-PVHjarsOZ_fdDf8uSEr1M1bAwhxBAoEGIg1WfauwmWwTPONyOCR7J71M_8vcjbXadMW"/>
+<div>
+<h5 class="font-bold text-sm text-on-surface group-hover:text-primary transition-colors line-clamp-2">Tối ưu hóa phễu tuyển dụng bằng dữ liệu Analytics</h5>
+<p class="text-xs text-on-surface-variant mt-2">12 phút đọc • 08/05</p>
+</div>
+</div>
+<div class="flex gap-4 group cursor-pointer">
+<img alt="Related post" class="w-20 h-20 rounded-xl object-cover" data-alt="Group of young diverse professionals smiling" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCB8m5s7SoY5BCveCQj3X1s8zq3Gu6WbzYmGrzZneJS1mkghFmIAk9NiHzBeJi9tJy4PT6lrHEgxn0shunkZwgJdNeJ5_57yUiKM213KZZFDhQx14Ptb5kn5h4Vt-UkqK4Y2NPO6eu7n74eToZcJrbI7tghM6oqwdk8p9HrTtx4mmDIcOW66_hptbs7ekKTsWrMXA0sLqJpRk4Ncvk2kJ9v5P67MPWAVMvUOb7MFCw-MnQQy8b_a53ykdxc1XrpD2-9jijLXR5aBo9b"/>
+<div>
+<h5 class="font-bold text-sm text-on-surface group-hover:text-primary transition-colors line-clamp-2">Bí quyết thu hút Gen Z bằng thương hiệu nhà tuyển dụng</h5>
+<p class="text-xs text-on-surface-variant mt-2">6 phút đọc • 30/04</p>
+</div>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<!-- Footer -->
+<footer class="w-full border-t border-[#f2f3ff] dark:border-slate-800 bg-[#faf8ff] dark:bg-[#0f172a] font-['Inter'] text-sm">
+<div class="flex flex-col md:flex-row justify-between items-center px-8 py-12 max-w-7xl mx-auto gap-8">
+<div class="flex flex-col gap-4">
+<div class="font-['Plus_Jakarta_Sans'] font-bold text-lg text-[#0058be] dark:text-[#3B82F6]">TalentOS</div>
+<p class="text-slate-500 dark:text-slate-400 max-w-xs">Nền tảng quản trị tài năng và tuyển dụng thông minh được vận hành bởi AI hàng đầu Việt Nam.</p>
+</div>
+<div class="flex gap-8">
+<a class="text-slate-500 dark:text-slate-400 hover:text-[#0058be] dark:hover:text-white transition-colors" href="#">Chính sách bảo mật</a>
+<a class="text-slate-500 dark:text-slate-400 hover:text-[#0058be] dark:hover:text-white transition-colors" href="#">Điều khoản dịch vụ</a>
+<a class="text-slate-500 dark:text-slate-400 hover:text-[#0058be] dark:hover:text-white transition-colors" href="#">Liên hệ</a>
+</div>
+<div class="text-slate-500 dark:text-slate-400">
+                © 2024 TalentOS. Tất cả quyền được bảo lưu.
+            </div>
+</div>
+</footer>
+</body></html>
