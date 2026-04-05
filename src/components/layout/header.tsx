@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { NotificationBell } from '@/components/layout/NotificationBell';
 import { createClientComponentClient } from '@supabase/auth-helpers-nextjs';
 import { useAppContext } from '@/context/AppContext';
+import { OrgSwitcher } from '@/components/layout/OrgSwitcher';
 import { OWNER_EMAIL, OWNER_NAME } from '@/lib/admin-utils';
 
 export function Header() {
@@ -31,13 +32,16 @@ export function Header() {
 
     return (
         <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-8 sticky top-0 z-10">
-            <div className="w-1/3 flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl focus-within:ring-2 focus-within:ring-primary focus-within:border-transparent transition-all">
-                <Search className="w-4 h-4 text-slate-400" />
-                <input
-                    type="text"
-                    placeholder={t('search_placeholder')}
-                    className="bg-transparent border-none outline-none text-sm w-full placeholder:text-slate-400"
-                />
+            <div className="flex items-center gap-6 flex-1">
+                <OrgSwitcher />
+                <div className="w-1/3 flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl focus-within:ring-2 focus-within:ring-primary focus-within:border-transparent transition-all">
+                    <Search className="w-4 h-4 text-slate-400" />
+                    <input
+                        type="text"
+                        placeholder={t('search_placeholder')}
+                        className="bg-transparent border-none outline-none text-sm w-full placeholder:text-slate-400"
+                    />
+                </div>
             </div>
 
             <div className="flex items-center gap-4">

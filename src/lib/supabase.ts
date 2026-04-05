@@ -25,6 +25,32 @@ export const supabase = new Proxy({} as SupabaseClient, {
     }
 });
 
+
+export const getSession = async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    return session;
+};
+
+export const getUser = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    return user;
+};
+
+// Helper to get JWT claims (org_id, email, role) – used for multi‑tenant
+export const getOrgId = (): string => {
+    const user = supabase.auth.getUser?.()?.data?.user;
+    return (user?.app_metadata as any)?.org_id || '';
+};
+
+export const getUserEmail = (): string => {
+    const user = supabase.auth.getUser?.()?.data?.user;
+    return user?.email || '';
+};
+
+export const getUserRole = (): string => {
+    const user = supabase.auth.getUser?.()?.data?.user;
+    return (user?.app_metadata as any)?.role || '';
+};
+
 // Alias dành riêng cho server-side nếu cần tường minh
 export const supabaseServer = createClient(supabaseUrl, supabaseAnonKey);
-

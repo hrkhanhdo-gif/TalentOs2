@@ -2,11 +2,21 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createRequire } from 'module';
 import { fetchWithRetry, extractJSON } from '@/lib/ai-utils';
 import { supabase } from '@/lib/supabase';
+import { isFeatureEnabled } from '@/lib/feature';
+import { usageApi } from '@/lib/usage';
 
 const require = createRequire(import.meta.url);
 
 export async function POST(req: NextRequest) {
   try {
+    if (!(await isFeatureEnabled('cv_parsing'))) {
+      return NextResponse.json({ error: 'Tính năng Phân tích CV chưa được kích hoạt cho tổ chức của bạn.' }, { status: 403 });
+    }
+
+    if (!(await usageApi.checkLimit('cv_parsing'))) {
+      return NextResponse.json({ error: 'Hết lượt quét CV cho gói cước hiện tại.' }, { status: 403 });
+    }
+    
     const formData = await req.formData();
     const file = formData.get('file') as File;
     if (!file) return NextResponse.json({ error: 'Không tìm thấy file' }, { status: 400 });
@@ -108,6 +118,9 @@ ${text.substring(0, 10000)}
                         issuesFound: analysisResult.issuesFound
                     }
                 });
+                
+                // Ghi log sử dụng AI
+                await usageApi.logUsage('cv_parsing', 1, { candidate_id: user.id });
             }
         } catch (dbErr) {
             console.error("AI Scorer: Failed to save log:", dbErr);

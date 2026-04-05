@@ -2,15 +2,15 @@
 
 import React, { useState } from 'react';
 import { 
-    Settings, Shield, Briefcase, Building2, UserCircle, 
-    Globe, Lock, FileText, Webhook, 
-    Target, Users, CreditCard, 
-    Bell, Languages, Monitor
+    Bell, Languages, Monitor, Zap, UserCircle, Lock, Target, Webhook, Briefcase, Users, Building2, FileText, CreditCard, Settings
 } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 
 // Import Tabs
 import { CompanyTab } from '@/components/settings/CompanyTab';
+import { SaaSOrganizationTab } from '@/components/settings/SaaSOrganizationTab';
+import { FeatureFlagTab } from '@/components/settings/FeatureFlagTab';
+import { BillingTab } from '@/components/settings/BillingTab';
 import { RejectionTab } from '@/components/settings/RejectionTab';
 import { EmailSettingsTab } from '@/components/settings/EmailSettingsTab';
 import { UsersTab } from '@/components/settings/UsersTab';
@@ -53,7 +53,9 @@ const getSections = (t: (key: string) => string) => [
         group: 'workspace',
         label: t('workspace'),
         items: [
-            { id: 'organization', label: t('company_info'), icon: Building2 },
+            { id: 'organization', label: 'Quản lý Tổ chức', icon: Building2 },
+            { id: 'feature-flags', label: 'Tính năng AI', icon: Zap },
+            { id: 'company-info', label: t('company_info'), icon: FileText },
             { id: 'user-management', label: t('user_mgmt'), icon: Users },
             { id: 'billing', label: t('billing_payment'), icon: CreditCard },
         ]
@@ -69,7 +71,10 @@ export default function SettingsPage() {
         switch (activeSection) {
             case 'profile': return <ProfileTab />;
             case 'localization': return <LocalizationSection />;
-            case 'organization': return <CompanyTab />;
+            case 'organization': return <SaaSOrganizationTab />;
+            case 'feature-flags': return <FeatureFlagTab />;
+            case 'billing': return <BillingTab />;
+            case 'company-info': return <CompanyTab />;
             case 'job-config': return <DepartmentTab />;
             case 'candidate-config': return (
                 <div className="space-y-12">

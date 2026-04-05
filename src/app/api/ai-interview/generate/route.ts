@@ -2,11 +2,21 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createRequire } from 'module';
 import { fetchWithRetry, extractTextFromFile } from '@/lib/ai-utils';
 import { supabase } from '@/lib/supabase';
+import { isFeatureEnabled } from '@/lib/feature';
+import { usageApi } from '@/lib/usage';
 
 const require = createRequire(import.meta.url);
 
 export async function POST(req: NextRequest) {
   try {
+    if (!(await isFeatureEnabled('interview_coach'))) {
+      return NextResponse.json({ error: 'Tính năng Interview Coach chưa được kích hoạt cho tổ chức của bạn.' }, { status: 403 });
+    }
+
+    if (!(await usageApi.checkLimit('ai_calls'))) {
+      return NextResponse.json({ error: 'Hết lượt gọi AI cho gói cước hiện tại.' }, { status: 403 });
+    }
+    
     const formData = await req.formData();
     const file = formData.get('file') as File | null;
     const position = formData.get('position') as string || '';
@@ -123,6 +133,9 @@ Yêu cầu:
     } catch (dbErr) {
         console.error("DB Error in generate:", dbErr);
     }
+
+    // Ghi log sử dụng AI
+    await usageApi.logUsage('ai_calls', 1, { position });
 
     return NextResponse.json({ session_id: sessionId, questions });
 

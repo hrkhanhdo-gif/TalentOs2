@@ -1,5 +1,8 @@
-import { supabase } from './supabase';
+import { supabase, getOrgId } from './supabase';
 export { supabase };
+
+// Helper to automatically attach org_id to payloads
+export const withOrg = (data: any) => ({ ...data, org_id: getOrgId() });
 import { 
     Profile, Candidate, Application, Ticket, Note, DashboardStats, 
     OnboardingProcess, OnboardingSubmission, ProbationRecord, ProbationTask, 
@@ -28,7 +31,7 @@ export const ticketApi = {
         const { data: { user } } = await supabase.auth.getUser();
         const { data, error } = await supabase
             .from('tickets')
-            .insert({ ...ticket, created_by: user?.id })
+            .insert(withOrg({ ...ticket, created_by: user?.id }))
             .select()
             .single();
         if (error) throw error;
@@ -116,7 +119,7 @@ export const candidateApi = {
         if (!supabase) return null;
         const { data, error } = await supabase
             .from('candidates')
-            .insert(candidate)
+            .insert(withOrg(candidate))
             .select()
             .single();
         if (error) throw error;
@@ -225,7 +228,7 @@ export const offerApi = {
         if (!supabase) return null;
         const { data, error } = await supabase
             .from('offers')
-            .insert({ ...offer, status: offer.status || 'Draft' })
+            .insert(withOrg({ ...offer, status: offer.status || 'Draft' }))
             .select()
             .single();
         if (error) throw error;
@@ -298,7 +301,7 @@ export const projectApi = {
         const { stages, ...projectData } = project;
         const { data, error } = await supabase
             .from('projects')
-            .insert(projectData)
+            .insert(withOrg(projectData))
             .select()
             .single();
         
@@ -352,7 +355,7 @@ export const interviewApi = {
         // 1. Tạo interview chính
         const { data, error } = await supabase
             .from('interviews')
-            .insert(interview)
+            .insert(withOrg(interview))
             .select()
             .single();
         if (error) throw error;
@@ -400,7 +403,7 @@ export const applicationApi = {
         if (!supabase) return null;
         const { data, error } = await supabase
             .from('applications')
-            .insert(application)
+            .insert(withOrg(application))
             .select()
             .single();
         if (error) throw error;
@@ -467,7 +470,7 @@ export const emailApi = {
         if (!supabase) return null;
         const { data, error } = await supabase
             .from('email_logs')
-            .insert(log)
+            .insert(withOrg(log))
             .select()
             .single();
         if (error) throw error;
@@ -518,7 +521,7 @@ export const emailAccountApi = {
         const { data: { user } } = await supabase.auth.getUser();
         const { data, error } = await supabase
             .from('external_mail_accounts')
-            .insert({ ...account, user_id: user?.id })
+            .insert(withOrg({ ...account, user_id: user?.id }))
             .select()
             .single();
         if (error) throw error;
@@ -532,7 +535,7 @@ export const emailAccountApi = {
             .update({ ...updates, updated_at: new Date().toISOString() })
             .eq('id', id)
             .select()
-            .single();
+            .single(); // org_id not changed on update
         if (error) throw error;
         return data as ExternalMailAccount;
     }
@@ -677,7 +680,7 @@ export const companyApi = {
                 .single();
         } else {
             response = await supabase.from('company_info')
-                .insert(updateData)
+                .insert(withOrg(updateData))
                 .select()
                 .single();
         }
@@ -702,7 +705,7 @@ export const companyApi = {
     },
     async createAddress(address: string, companyId: string) {
         if (!supabase) return null;
-        const { data, error } = await supabase.from('company_addresses').insert({ address, company_id: companyId }).select().single();
+        const { data, error } = await supabase.from('company_addresses').insert(withOrg({ address, company_id: companyId })).select().single();
         if (error) throw error;
         return data;
     },
@@ -713,7 +716,7 @@ export const companyApi = {
     },
     async createSigner(name: string, position: string, companyId: string) {
         if (!supabase) return null;
-        const { data, error } = await supabase.from('company_signers').insert({ name, position, company_id: companyId }).select().single();
+        const { data, error } = await supabase.from('company_signers').insert(withOrg({ name, position, company_id: companyId })).select().single();
         if (error) throw error;
         return data;
     },
@@ -741,7 +744,7 @@ export const systemSettingsApi = {
         if (!supabase) return null;
         const { data, error } = await supabase
             .from('system_settings')
-            .insert(setting)
+            .insert(withOrg(setting))
             .select()
             .single();
         if (error) throw error;
@@ -767,7 +770,7 @@ export const systemSettingsApi = {
         if (!supabase) return null;
         const { data, error } = await supabase
             .from('system_settings')
-            .upsert({ type, key, value, updated_at: new Date().toISOString() }, { onConflict: 'type,key' })
+            .upsert(withOrg({ type, key, value, updated_at: new Date().toISOString() }), { onConflict: 'type,key' })
             .select()
             .single();
         if (error) throw error;
@@ -1006,7 +1009,7 @@ export const activityApi = {
             action,
             context
         };
-        const { error } = await supabase.from('activity_logs').insert(logEntry);
+        const { error } = await supabase.from('activity_logs').insert(withOrg(logEntry));
         if (error) console.error("Failed to log activity:", error);
     }
 };
@@ -1029,7 +1032,7 @@ export const hrisApi = {
         if (!supabase) return null;
         const { data, error } = await supabase
             .from('onboarding_processes')
-            .insert({ candidate_id: candidateId, status: 'Pending', current_step: 1 })
+            .insert(withOrg({ candidate_id: candidateId, status: 'Pending', current_step: 1 }))
             .select()
             .single();
         if (error) throw error;
@@ -1073,7 +1076,7 @@ export const hrisApi = {
         } else {
             const { error } = await supabase
                 .from('onboarding_submissions')
-                .insert({ ...submissionData, onboarding_process_id: processId });
+                .insert(withOrg({ ...submissionData, onboarding_process_id: processId }));
             if (error) throw error;
         }
     },
@@ -1094,7 +1097,7 @@ export const hrisApi = {
         if (!supabase) return null;
         const { data, error } = await supabase
             .from('probation_records')
-            .insert(record)
+            .insert(withOrg(record))
             .select()
             .single();
         if (error) throw error;
@@ -1113,7 +1116,7 @@ export const hrisApi = {
             category: 'General'
         }));
         
-        await supabase.from('probation_tasks').insert(tasks);
+        await supabase.from('probation_tasks').insert(tasks.map(t => withOrg(t)));
         
         return data as ProbationRecord;
     },
@@ -1157,7 +1160,7 @@ export const testApi = {
         if (!supabase) return null;
         const { data, error } = await supabase
             .from('test_questions')
-            .insert(question)
+            .insert(withOrg(question))
             .select()
             .single();
         if (error) throw error;
@@ -1176,7 +1179,7 @@ export const testApi = {
         if (!supabase) return null;
         const { data, error } = await supabase
             .from('test_templates')
-            .insert(template)
+            .insert(withOrg(template))
             .select()
             .single();
         if (error) throw error;
@@ -1237,11 +1240,11 @@ export const testApi = {
         if (!supabase) return null;
         const { data, error } = await supabase
             .from('test_attempts')
-            .insert({
+            .insert(withOrg({
                 candidate_id: candidateId,
                 template_id: templateId,
                 status: 'Pending'
-            })
+            }))
             .select()
             .single();
         if (error) throw error;
@@ -1349,7 +1352,7 @@ export const testSessionApi = {
         if (!supabase) return null;
         const { data, error } = await supabase
             .from('test_sessions')
-            .insert(session)
+            .insert(withOrg(session))
             .select()
             .single();
         if (error) throw error;
@@ -1458,16 +1461,16 @@ export const careersApi = {
         if (candidateError) throw candidateError;
 
         // 3. Tạo Application liên kết
-        await supabase.from('applications').insert([{
+        await supabase.from('applications').insert([withOrg({
             candidate_id: candidate.id,
             ticket_id: application.ticket_id,
             project_id: ticket?.project_id || null, // Lưu project_id vào đây thay vì bảng candidates
             status: 'New',
             source: application.source
-        }]);
+        })]);
 
         // 4. Ghi log hoạt động
-        await supabase.from('activity_logs').insert([{
+        await supabase.from('activity_logs').insert([withOrg({
             candidate_id: candidate.id,
             action: 'ONLINE_APPLY',
             context: { 
@@ -1475,7 +1478,7 @@ export const careersApi = {
                 source: application.source,
                 project_id: ticket?.project_id
             }
-        }]);
+        })]);
 
         return candidate as Candidate;
     },
@@ -1608,7 +1611,7 @@ export const socialApi = {
         if (!supabase) return null;
         const { data, error } = await supabase
             .from('social_posts')
-            .insert(post)
+            .insert(withOrg(post))
             .select()
             .single();
         if (error) throw error;
@@ -1650,10 +1653,10 @@ export const votingApi = {
         
         const { data, error } = await supabase
             .from('candidate_votes')
-            .upsert({
+            .upsert(withOrg({
                 ...voteData,
                 updated_at: new Date().toISOString()
-            }, {
+            }), {
                 onConflict: 'candidate_id,voter_id'
             })
             .select()
@@ -1697,4 +1700,88 @@ export const linkedinApi = {
         };
     }
 };
+
+// API: Quản lý tổ chức (SaaS Core)
+export const orgApi = {
+    async create(name: string, ownerEmail: string) {
+        if (!supabase) return null;
+        
+        // 1. Tạo organization
+        const { data: org, error: orgError } = await supabase
+            .from('organizations')
+            .insert({ name, owner_email: ownerEmail })
+            .select()
+            .single();
+            
+        if (orgError) throw orgError;
+        
+        // 2. Thêm owner vào thành viên
+        const { error: memberError } = await supabase
+            .from('organization_members')
+            .insert({
+                org_id: org.id,
+                email: ownerEmail,
+                role: 'owner'
+            });
+            
+        if (memberError) throw memberError;
+        
+        return org;
+    },
+
+    async inviteMember(email: string, role: string) {
+        if (!supabase) return null;
+        const orgId = getOrgId();
+        if (!orgId) throw new Error("Chưa xác định tổ chức.");
+        
+        const { data, error } = await supabase
+            .from('organization_members')
+            .insert({
+                org_id: orgId,
+                email,
+                role
+            })
+            .select()
+            .single();
+            
+        if (error) throw error;
+        return data;
+    },
+
+    async getMembers() {
+        if (!supabase) return [];
+        const orgId = getOrgId();
+        if (!orgId) return [];
+        
+        const { data, error } = await supabase
+            .from('organization_members')
+            .select('*')
+            .eq('org_id', orgId)
+            .order('created_at', { ascending: false });
+            
+        if (error) throw error;
+        return data;
+    },
+
+    async revokeMember(id: string) {
+        if (!supabase) return;
+        const { error } = await supabase
+            .from('organization_members')
+            .delete()
+            .eq('id', id);
+        if (error) throw error;
+    },
+
+    async getMyOrgs(email: string) {
+        if (!supabase) return [];
+        const { data, error } = await supabase
+            .from('organization_members')
+            .select('*, organization:organizations(*)')
+            .eq('email', email);
+            
+        if (error) throw error;
+        return data;
+    }
+};
+
 

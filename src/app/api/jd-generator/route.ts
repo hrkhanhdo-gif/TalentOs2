@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchWithRetry } from '@/lib/ai-utils';
+import { isFeatureEnabled } from '@/lib/feature';
+import { usageApi } from '@/lib/usage';
 
 const apiKey = (process.env.GEMINI_API_KEY || '').trim();
 
@@ -37,6 +39,14 @@ async function callGemini(prompt: string, temperature = 1.0) {
 
 export async function POST(req: NextRequest) {
     try {
+        if (!(await isFeatureEnabled('jd_generator'))) {
+            return NextResponse.json({ error: 'Tính năng Tạo JD chưa được kích hoạt cho tổ chức của bạn.' }, { status: 403 });
+        }
+
+        if (!(await usageApi.checkLimit('jd_generator'))) {
+            return NextResponse.json({ error: 'Hết lượt tạo JD cho gói cước hiện tại.' }, { status: 403 });
+        }
+        
         const body = await req.json();
         const { position, department, requirements, experience, mode = 'jd' } = body;
 
@@ -106,6 +116,9 @@ Trả về JSON:
         if (!parsed) {
             return NextResponse.json({ error: 'AI không tạo được JD' }, { status: 500 });
         }
+
+        // Ghi log sử dụng AI
+        await usageApi.logUsage('jd_generator', 1, { position });
 
         return NextResponse.json({
             title: parsed.title ?? `${position} - ${department}`,
