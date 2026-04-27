@@ -2,11 +2,14 @@
 
 import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
-import { interviewApi } from '@/lib/database';
-import { Calendar as CalendarIcon, Clock, MapPin, User, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { interviewApi, internalEventApi, recruiterApi, roomApi } from '@/lib/database';
+import { Calendar as CalendarIcon, Clock, MapPin, User, Loader2, Filter, Users, BoxSelect, Settings } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
+import { Recruiter, Room } from '@/lib/types';
+import RoomManagerModal from '@/components/calendar/RoomManagerModal';
+import SmartAddEventModal from '@/components/calendar/SmartAddEventModal';
 
-// Import CalendarComponent dynamic để tránh lỗi SSR
+// Import CalendarComponent dynamic
 const CalendarComponent = dynamic(() => import('@/components/calendar/CalendarComponent'), { 
     ssr: false,
     loading: () => (
@@ -20,192 +23,286 @@ export default function CalendarPage() {
     const { t } = useAppContext();
     const [events, setEvents] = useState<any[]>([]);
     const [isLoading, setIsLoading] = useState(true);
+    
+    // Filters
+    const [showInterviews, setShowInterviews] = useState(true);
+    const [showInternal, setShowInternal] = useState(true);
+    const [recruiters, setRecruiters] = useState<Recruiter[]>([]);
+    const [selectedRecruiters, setSelectedRecruiters] = useState<string[]>([]);
+    const [rooms, setRooms] = useState<Room[]>([]);
+    const [selectedRoomId, setSelectedRoomId] = useState<string>('');
+    
+    // Modals
+    const [isRoomManagerOpen, setIsRoomManagerOpen] = useState(false);
+    const [isAddEventOpen, setIsAddEventOpen] = useState(false);
 
     useEffect(() => {
-        loadInterviews();
-    }, []);
+        loadData();
+    }, [showInterviews, showInternal, selectedRecruiters, selectedRoomId]);
 
-    async function loadInterviews() {
+    const loadData = async () => {
+        setIsLoading(true);
         try {
-            const data = await interviewApi.getAll();
-            const formattedEvents = data.map(item => ({
-                id: item.id,
-                title: item.title,
-                start: item.start_time,
-                end: item.end_time,
-                extendedProps: {
-                    candidateName: item.candidate?.name || t('unknown'),
-                    location: item.location,
-                    meetLink: item.meet_link,
-                    type: item.type,
-                    status: item.status
-                },
-                backgroundColor: item.status === 'Completed' ? 'hsl(var(--primary))' : item.status === 'Cancelled' ? '#f43f5e' : 'hsl(var(--primary) / 0.8)',
-                borderColor: 'transparent',
-                display: 'block'
-            }));
-            setEvents(formattedEvents);
+            // Load filters data on first load
+            if (recruiters.length === 0) {
+                const [recData, roomData] = await Promise.all([
+                    recruiterApi.getAll(),
+                    roomApi.getAll()
+                ]);
+                setRecruiters(recData);
+                setRooms(roomData);
+            }
+
+            // Load events based on toggles
+            let allEvents: any[] = [];
+            
+            if (showInterviews) {
+                const ivs = await interviewApi.getAll();
+                const formattedIvs = ivs.map(item => ({
+                    id: `iv-${item.id}`,
+                    title: `[PV] ${item.title}`,
+                    start: item.start_time,
+                    end: item.end_time,
+                    extendedProps: {
+                        candidateName: item.candidate?.name || t('unknown'),
+                        location: item.location,
+                        type: 'Interview',
+                        status: item.status,
+                        room_id: item.room_id,
+                        attendee_ids: item.attendee_ids || []
+                    },
+                    backgroundColor: getValidationColor('iv', item.status, item.attendee_ids, item.room_id),
+                    borderColor: 'transparent',
+                    display: 'block'
+                }));
+                allEvents = [...allEvents, ...formattedIvs];
+            }
+
+            if (showInternal) {
+                const ints = await internalEventApi.getAll();
+                const formattedInts = ints.map(item => ({
+                    id: `int-${item.id}`,
+                    title: `[Nội bộ] ${item.title}`,
+                    start: item.start_time,
+                    end: item.end_time,
+                    extendedProps: {
+                        location: rooms.find(r => r.id === item.room_id)?.name || 'N/A',
+                        type: 'Internal',
+                        status: item.status,
+                        room_id: item.room_id,
+                        attendee_ids: item.attendee_ids || []
+                    },
+                    backgroundColor: getValidationColor('int', item.status, item.attendee_ids, item.room_id),
+                    borderColor: 'transparent',
+                    display: 'block'
+                }));
+                allEvents = [...allEvents, ...formattedInts];
+            }
+
+            // Apply Filters (Room & Recruiters Busy slots)
+            let finalEvents = allEvents;
+            
+            if (selectedRoomId) {
+                finalEvents = finalEvents.filter(e => e.extendedProps.room_id === selectedRoomId);
+            }
+
+            // Overlays red for selected recruiters
+            if (selectedRecruiters.length > 0) {
+                finalEvents = finalEvents.map(e => {
+                    // Check if any selected recruiter is in this event
+                    const hasSelectedRecruiter = e.extendedProps.attendee_ids?.some((id: string) => selectedRecruiters.includes(id));
+                    if (hasSelectedRecruiter) {
+                        return { ...e, backgroundColor: '#ef4444', title: `[🔴 BẬN] ${e.title}` }; // Red for busy
+                    }
+                    return e;
+                });
+            }
+
+            setEvents(finalEvents);
         } catch (error) {
-            console.error("Error loading interviews:", error);
+            console.error(error);
         } finally {
             setIsLoading(false);
         }
-    }
+    };
 
-    if (isLoading) {
-        return (
-            <div className="h-full flex items-center justify-center">
-                <Loader2 className="w-10 h-10 text-primary animate-spin" />
-            </div>
-        );
-    }
+    // Helper for colors
+    const getValidationColor = (type: string, status: string, attendees: any, roomId: any) => {
+        if (status === 'Cancelled') return '#f43f5e';
+        if (type === 'iv') {
+            return status === 'Completed' ? '#3b82f6' : '#60a5fa'; // Blue for interviews
+        } else {
+            return '#8b5cf6'; // Purple for internal
+        }
+    };
+
+    const toggleRecruiter = (id: string) => {
+        setSelectedRecruiters(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+    };
 
     return (
-        <div className="p-6 space-y-6 animate-in fade-in duration-500 max-w-[1600px] mx-auto">
-            <div className="flex justify-between items-center">
+        <div className="p-6 space-y-6 animate-in fade-in duration-500 max-w-[1600px] mx-auto h-[calc(100vh-2rem)] flex flex-col">
+            <div className="flex justify-between items-center shrink-0">
                 <div>
-                    <h1 className="text-3xl font-extrabold text-slate-900  tracking-tight flex items-center gap-3">
+                    <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
                         <CalendarIcon className="text-primary w-8 h-8" />
-                        {t('recruitment_calendar')}
+                        Lịch trình & Đặt phòng
                     </h1>
-                    <p className="text-slate-500  font-medium mt-1">{t('calendar_desc')}</p>
+                    <p className="text-slate-500 font-medium mt-1">Quản lý Phỏng vấn, Sự kiện nội bộ và Tài nguyên văn phòng</p>
                 </div>
-                <div className="flex gap-3">
-                    <div className="flex items-center gap-2 bg-white  px-4 py-2 rounded-xl border border-slate-200  text-xs font-bold text-slate-600 ">
-                        <span className="w-3 h-3 bg-primary/70 rounded-full"></span> {t('upcoming')}
-                    </div>
-                    <div className="flex items-center gap-2 bg-white  px-4 py-2 rounded-xl border border-slate-200  text-xs font-bold text-slate-600 ">
-                        <span className="w-3 h-3 bg-primary rounded-full"></span> {t('completed')}
-                    </div>
+                <div className="flex gap-3 items-center">
+                    <button 
+                        onClick={() => setIsRoomManagerOpen(true)}
+                        className="p-3 bg-slate-100 hover:bg-slate-200 rounded-xl text-slate-600 transition-colors tooltip"
+                        title="Quản lý Phòng họp"
+                    >
+                        <Settings className="w-5 h-5" />
+                    </button>
+                    <button 
+                        onClick={() => setIsAddEventOpen(true)}
+                        className="bg-primary text-white px-6 py-2.5 rounded-xl font-bold hover:opacity-90 transition-opacity shadow-lg shadow-primary/20"
+                    >
+                        + Lên lịch Trình
+                    </button>
                 </div>
             </div>
 
-            <div className="bg-white  p-8 rounded-[2rem] border border-slate-200  shadow-2xl shadow-slate-200/40  relative overflow-hidden">
-                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary/80 to-primary"></div>
-                
-                <style jsx global>{`
-                    .fc {
-                        --fc-border-color: #f1f5f9;
-                        --fc-button-bg-color: hsl(var(--primary));
-                        --fc-button-border-color: hsl(var(--primary));
-                        --fc-button-hover-bg-color: hsl(var(--primary) / 0.9);
-                        --fc-button-active-bg-color: hsl(var(--primary));
-                        --fc-today-bg-color: #f0fdf4;
-                        font-family: inherit;
-                    }
-                    .dark .fc {
-                        --fc-border-color: #1e293b;
-                        --fc-today-bg-color: #064e3b30;
-                    }
-                    .fc .fc-toolbar-title {
-                        font-size: 1.5rem;
-                        font-weight: 800;
-                        color: #0f172a;
-                        letter-spacing: -0.02em;
-                    }
-                    .dark .fc .fc-toolbar-title {
-                        color: #f1f5f9;
-                    }
-                    .fc .fc-button {
-                        padding: 10px 18px;
-                        font-weight: 700;
-                        font-size: 0.875rem;
-                        border-radius: 12px;
-                        text-transform: capitalize;
-                        box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-                        transition: all 0.2s;
-                    }
-                    .fc .fc-button:hover {
-                        transform: translateY(-1px);
-                        box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
-                    }
-                    .fc .fc-col-header-cell-cushion {
-                        color: #475569;
-                        font-weight: 700;
-                        text-transform: uppercase;
-                        font-size: 0.7rem;
-                        letter-spacing: 0.1em;
-                        padding: 16px 0;
-                    }
-                    .dark .fc .fc-col-header-cell-cushion {
-                        color: #94a3b8;
-                    }
-                    .fc .fc-daygrid-day-number {
-                        color: #64748b;
-                        font-weight: 700;
-                        padding: 12px;
-                        font-size: 0.9rem;
-                    }
-                    .dark .fc .fc-daygrid-day-number {
-                        color: #94a3b8;
-                    }
-                    .fc-event {
-                        cursor: pointer;
-                        padding: 6px 10px;
-                        border-radius: 10px !important;
-                        font-size: 0.75rem;
-                        font-weight: 700;
-                        box-shadow: 0 4px 12px -2px rgb(0 0 0 / 0.12);
-                        border: none !important;
-                        margin: 2px 4px;
-                        transition: transform 0.2s;
-                    }
-                    .fc-event:hover {
-                        transform: scale(1.02);
-                        z-index: 50;
-                    }
-                    .fc .fc-day-today {
-                        background-color: var(--fc-today-bg-color) !important;
-                    }
-                    .fc .fc-day-today .fc-daygrid-day-number {
-                        color: hsl(var(--primary));
-                        background: hsla(var(--primary) / 0.1);
-                        border-radius: 8px;
-                        margin: 8px;
-                    }
-                `}</style>
-                
-                <CalendarComponent events={events} />
+            <div className="flex gap-6 flex-1 min-h-0">
+                {/* Lọc & Sidebar */}
+                <div className="w-64 shrink-0 space-y-6 overflow-y-auto pr-2 custom-scrollbar">
+                    
+                    {/* Types of Events */}
+                    <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                        <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest flex items-center gap-2 mb-4">
+                            <Filter className="w-3 h-3" /> Nguồn Lịch
+                        </h3>
+                        <label className="flex items-center gap-3 cursor-pointer group">
+                            <input type="checkbox" checked={showInterviews} onChange={e => setShowInterviews(e.target.checked)} className="w-4 h-4 rounded text-blue-500 focus:ring-blue-500/20" />
+                            <span className="text-sm font-bold text-slate-700 group-hover:text-blue-600 transition-colors flex items-center gap-2">
+                                <span className="w-2.5 h-2.5 rounded-full bg-blue-400"></span> Phỏng vấn ứng viên
+                            </span>
+                        </label>
+                        <label className="flex items-center gap-3 cursor-pointer group">
+                            <input type="checkbox" checked={showInternal} onChange={e => setShowInternal(e.target.checked)} className="w-4 h-4 rounded text-purple-500 focus:ring-purple-500/20" />
+                            <span className="text-sm font-bold text-slate-700 group-hover:text-purple-600 transition-colors flex items-center gap-2">
+                                <span className="w-2.5 h-2.5 rounded-full bg-purple-500"></span> Sự kiện Nội bộ
+                            </span>
+                        </label>
+                    </div>
+
+                    {/* Room Booking View */}
+                    <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                        <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest flex items-center gap-2 mb-4">
+                            <BoxSelect className="w-3 h-3" /> Lọc Phòng Họp
+                        </h3>
+                        <select 
+                            value={selectedRoomId} 
+                            onChange={e => setSelectedRoomId(e.target.value)}
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-600 outline-none focus:border-primary transition-all"
+                        >
+                            <option value="">Tất cả các phòng</option>
+                            {rooms.map(r => (
+                                <option key={r.id} value={r.id}>{r.name} (Max: {r.capacity})</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    {/* Check Availability */}
+                    <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                        <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest flex items-center gap-2 mb-4">
+                            <Users className="w-3 h-3" /> Kiểm tra Bận / Rảnh
+                        </h3>
+                        <p className="text-[10px] text-slate-400 font-medium mb-2">Chọn nhân sự để khoanh vùng các khung giờ đỏ (Đang Bận).</p>
+                        
+                        <div className="space-y-2 max-h-48 overflow-y-auto custom-scrollbar">
+                            {recruiters.map(rec => (
+                                <label key={rec.id} className="flex items-center justify-between p-2 hover:bg-slate-50 rounded-lg cursor-pointer transition-colors group">
+                                    <div className="flex items-center gap-2 overflow-hidden">
+                                        <div className="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center text-[8px] font-black shrink-0">
+                                            {rec.name.charAt(0)}
+                                        </div>
+                                        <span className="text-xs font-bold text-slate-600 truncate">{rec.name}</span>
+                                    </div>
+                                    <input 
+                                        type="checkbox" 
+                                        checked={selectedRecruiters.includes(rec.id)}
+                                        onChange={() => toggleRecruiter(rec.id)}
+                                        className="w-3.5 h-3.5 rounded border-slate-300 text-rose-500 focus:ring-rose-500/20" 
+                                    />
+                                </label>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Main Calendar View */}
+                <div className="flex-1 bg-white p-6 rounded-[2rem] border border-slate-200 shadow-2xl shadow-slate-200/40 relative overflow-hidden flex flex-col min-h-0">
+                    <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 via-purple-500 to-rose-500"></div>
+                    
+                    <style jsx global>{`
+                        .fc {
+                            --fc-border-color: #f1f5f9;
+                            --fc-button-bg-color: #0f172a;
+                            --fc-button-border-color: #0f172a;
+                            --fc-button-hover-bg-color: #1e293b;
+                            --fc-button-active-bg-color: #0f172a;
+                            --fc-today-bg-color: #f8fafc;
+                            font-family: inherit;
+                            height: 100%;
+                        }
+                        .fc .fc-toolbar-title {
+                            font-size: 1.25rem;
+                            font-weight: 800;
+                            color: #0f172a;
+                        }
+                        .fc .fc-button {
+                            padding: 8px 16px;
+                            font-weight: 700;
+                            font-size: 0.8rem;
+                            border-radius: 10px;
+                            text-transform: capitalize;
+                            box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+                            transition: all 0.2s;
+                        }
+                        .fc .fc-col-header-cell-cushion {
+                            color: #64748b;
+                            font-weight: 800;
+                            text-transform: uppercase;
+                            font-size: 0.75rem;
+                            padding: 12px 0;
+                        }
+                        .fc-event {
+                            cursor: pointer;
+                            padding: 4px 8px;
+                            border-radius: 8px !important;
+                            font-size: 0.75rem;
+                            font-weight: 700;
+                            box-shadow: 0 2px 4px rgb(0 0 0 / 0.1);
+                            border: none !important;
+                            margin: 1px 2px;
+                            transition: transform 0.2s;
+                        }
+                    `}</style>
+                    
+                    {isLoading ? (
+                        <div className="h-full flex items-center justify-center">
+                            <Loader2 className="w-10 h-10 text-primary animate-spin" />
+                        </div>
+                    ) : (
+                        <CalendarComponent events={events} />
+                    )}
+                </div>
             </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-                <div className="bg-white  p-6 rounded-3xl border border-slate-100  shadow-sm flex items-center gap-4">
-                    <div className="w-12 h-12 bg-primary/10 text-primary rounded-2xl flex items-center justify-center">
-                        <User size={24} />
-                    </div>
-                    <div>
-                        <div className="text-2xl font-black text-slate-900 ">{events.filter(e => e.extendedProps.status === 'Scheduled').length}</div>
-                        <div className="text-sm font-bold text-slate-400 uppercase tracking-wider">{t('upcoming_interviews')}</div>
-                    </div>
-                </div>
-                <div className="bg-white  p-6 rounded-3xl border border-slate-100  shadow-sm flex items-center gap-4">
-                    <div className="w-12 h-12 bg-primary/20 text-primary rounded-2xl flex items-center justify-center">
-                        <SparklesIcon size={24} />
-                    </div>
-                    <div>
-                        <div className="text-2xl font-black text-slate-900 ">{events.filter(e => e.extendedProps.status === 'Completed').length}</div>
-                        <div className="text-sm font-bold text-slate-400 uppercase tracking-wider">{t('completed')}</div>
-                    </div>
-                </div>
-                <div className="bg-white  p-6 rounded-3xl border border-slate-100  shadow-sm flex items-center gap-4">
-                    <div className="w-12 h-12 bg-rose-50  text-rose-500 rounded-2xl flex items-center justify-center">
-                        <Clock size={24} />
-                    </div>
-                    <div>
-                        <div className="text-2xl font-black text-slate-900 ">{events.length}</div>
-                        <div className="text-sm font-bold text-slate-400 uppercase tracking-wider">{t('total_appointments')}</div>
-                    </div>
-                </div>
-            </div>
+
+            <RoomManagerModal 
+                isOpen={isRoomManagerOpen} 
+                onClose={() => setIsRoomManagerOpen(false)} 
+            />
+            <SmartAddEventModal 
+                isOpen={isAddEventOpen}
+                onClose={() => setIsAddEventOpen(false)}
+                onSuccess={loadData}
+            />
         </div>
-    );
-}
-
-function SparklesIcon({ size }: { size: number }) {
-    return (
-        <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
-            <path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/>
-        </svg>
     );
 }

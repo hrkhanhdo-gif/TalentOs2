@@ -1,9 +1,50 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { supabase, getUser } from '@/lib/supabase';
+import { ArrowRight, Clock, Star, PlayCircle } from 'lucide-react';
 
 export default function AIInterviewIntroPage() {
+  const [activeSession, setActiveSession] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function checkActiveSession() {
+      const user = await getUser();
+      if (!user) {
+          setLoading(false);
+          return;
+      }
+      
+      const res = await fetch(`/api/ai-interview/progress?userId=${user.id}`);
+      const data = await res.json();
+      if (data.session) {
+          setActiveSession(data.session);
+      }
+      setLoading(false);
+    }
+    checkActiveSession();
+  }, []);
+
+  const handleResume = () => {
+    // Store in localStorage for the session component to pick up
+    localStorage.setItem('ai_interview_session', JSON.stringify({
+        sessionId: activeSession.id,
+        questions: activeSession.questions.map((q: any) => q.question_text),
+        currentIndex: activeSession.current_question_index,
+        answers: activeSession.responses_json || [],
+        config: {
+            position: activeSession.position,
+            language: activeSession.language,
+            level: activeSession.difficulty_level,
+            gender: activeSession.interviewer_gender,
+            questionCount: activeSession.question_count
+        }
+    }));
+  };
+
   return (
     <div className="bg-landing-surface font-body text-landing-on-surface antialiased min-h-screen text-left">
       {/* TopNavBar */}
@@ -36,6 +77,50 @@ export default function AIInterviewIntroPage() {
             <p className="text-xl text-landing-on-surface-variant mb-12 max-w-xl leading-relaxed font-medium opacity-90">
               Mô phỏng trải nghiệm phỏng vấn thực tế với công nghệ AI tiên tiến từ Gemini. Nhận phản hồi tức thì về kỹ năng trả lời, thần thái và kiến thức chuyên môn chuẩn STAR.
             </p>
+
+            {activeSession && (
+                <div className="mb-12 p-10 bg-gradient-to-br from-landing-primary/10 to-landing-primary/5 rounded-[3rem] border border-landing-primary/20 shadow-2xl animate-in zoom-in-95 duration-500 hover:shadow-landing-primary/10 transition-shadow">
+                    <div className="flex items-start justify-between gap-6 mb-8">
+                        <div className="flex items-center gap-4">
+                            <div className="w-14 h-14 bg-landing-primary rounded-2xl flex items-center justify-center text-white shadow-lg shadow-landing-primary/20">
+                                <PlayCircle className="w-8 h-8 fill-white/20" />
+                            </div>
+                            <div>
+                                <div className="flex items-center gap-2 mb-1">
+                                    <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+                                    <h4 className="text-landing-primary font-black uppercase tracking-[0.2em] text-[10px]">Session dở dang đã lưu</h4>
+                                </div>
+                                <h3 className="text-2xl font-black font-headline text-landing-on-surface leading-tight">
+                                    {activeSession.position}
+                                </h3>
+                            </div>
+                        </div>
+                        <div className="text-right">
+                            <p className="text-[10px] font-black uppercase tracking-widest text-landing-on-surface-variant/40 mb-1">Tiến trình</p>
+                            <p className="text-xl font-black text-landing-on-surface tabular-nums">
+                                {activeSession.current_question_index + 1}<span className="text-xs opacity-30 mx-1">/</span>{activeSession.question_count}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div className="flex flex-col sm:flex-row gap-4">
+                        <Link 
+                            href={`/candidate/ai-interview/session/${activeSession.id}`}
+                            onClick={handleResume}
+                            className="flex-1 bg-landing-primary text-landing-on-primary py-5 rounded-2xl font-black text-center hover:opacity-90 transition-all flex items-center justify-center gap-3 shadow-xl shadow-landing-primary/20"
+                        >
+                            Tiếp tục phỏng vấn ngay <ArrowRight className="w-5 h-5" />
+                        </Link>
+                        <Link 
+                            href="/candidate/ai-interview/setup"
+                            className="bg-white text-landing-on-surface-variant border border-landing-outline-variant/20 px-8 py-5 rounded-2xl font-black text-center hover:bg-landing-surface-container transition-all"
+                        >
+                            Bắt đầu buổi mới
+                        </Link>
+                    </div>
+                </div>
+            )}
+
             <div className="flex flex-col sm:flex-row gap-6">
               <Link href="/candidate/ai-interview/setup" className="bg-landing-primary text-landing-on-primary px-10 py-6 rounded-[2rem] font-black text-xl text-center hover:opacity-95 transition-all shadow-2xl shadow-landing-primary/30 active:scale-95 transform hover:-translate-y-1">
                 Thử phỏng vấn ngay

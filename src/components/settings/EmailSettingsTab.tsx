@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Mail, Save, Server, KeyRound, Loader2, Send, CheckCircle2, Calendar, Lock, Plus, PenSquare, Trash2, ShieldCheck, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { systemSettingsApi } from '@/lib/database';
+import { waitForAuth } from '@/lib/supabase';
 
 export function EmailSettingsTab() {
     const [isSaving, setIsSaving] = useState(false);
@@ -29,6 +30,10 @@ export function EmailSettingsTab() {
 
     const loadData = async () => {
         try {
+            setIsLoading(true);
+            const orgId = await waitForAuth();
+            if (!orgId) return;
+
             const [settings, tplData] = await Promise.all([
                 systemSettingsApi.getByType('SYSTEM'),
                 systemSettingsApi.getByType('EMAIL_TEMPLATE')

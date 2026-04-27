@@ -39,7 +39,7 @@ export default function LoginPage() {
                 router.refresh();
                 if (loginType === 'company') {
                     // Đảm bảo role là employer để dashboard hoạt động đúng
-                    if (role !== 'employer' && role !== 'admin') {
+                    if (role.toLowerCase() !== 'employer' && role.toLowerCase() !== 'admin') {
                         await supabase.auth.updateUser({ data: { role: 'employer' } });
                     }
                     router.push('/dashboard');
@@ -51,7 +51,8 @@ export default function LoginPage() {
             }
 
             if (loginType === 'company') {
-                if (role !== 'employer' && role !== 'CompanyAdmin' && role !== 'recruiter' && role !== 'admin') {
+                const normalizedRole = role.toLowerCase();
+                if (normalizedRole !== 'employer' && normalizedRole !== 'companyadmin' && normalizedRole !== 'recruiter' && normalizedRole !== 'admin') {
                     setError('Tài khoản của bạn không có quyền truy cập Doanh nghiệp.');
                     await supabase.auth.signOut();
                     return;
@@ -59,7 +60,7 @@ export default function LoginPage() {
                 router.refresh();
                 router.push('/dashboard');
             } else {
-                if (role !== 'candidate') {
+                if (role.toLowerCase() !== 'candidate') {
                     setError('Tài khoản của bạn là tài khoản Doanh nghiệp. Vui lòng chọn thẻ đăng nhập Doanh nghiệp.');
                     await supabase.auth.signOut();
                     return;

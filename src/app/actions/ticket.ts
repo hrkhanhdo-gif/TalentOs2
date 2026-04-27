@@ -1,6 +1,7 @@
 'use server';
 
 import { supabase } from '@/lib/supabase';
+import { withOrg, getOrgId } from '@/lib/database';
 import { Ticket, PipelineStage } from '@/lib/types';
 
 /**
@@ -24,12 +25,12 @@ async function createNotification(userId: string, title: string, content: string
 async function logActivity(action: string, context: any = {}, candidateId?: string) {
     if (!supabase) return;
     const { data: { user } } = await supabase.auth.getUser();
-    await supabase.from('activity_logs').insert({
+    await supabase.from('activity_logs').insert(withOrg({
         user_id: user?.id,
         action,
         context,
         candidate_id: candidateId
-    });
+    }));
 }
 
 export async function approveTicket(ticketId: string) {
@@ -38,11 +39,12 @@ export async function approveTicket(ticketId: string) {
     try {
         const { data: { user } } = await supabase.auth.getUser();
 
-        // 1. Lấy thông tin Ticket
+        // 1. Lấy thông tin Ticket (chỉ trong phạm vi org_id của user)
         const { data: ticket, error: ticketError } = await supabase
             .from('tickets')
             .select('*')
             .eq('id', ticketId)
+            .eq('org_id', getOrgId())
             .maybeSingle(); // Dùng maybeSingle để tránh lỗi coerce nếu không tìm thấy
 
         if (ticketError) throw ticketError;
@@ -55,12 +57,12 @@ export async function approveTicket(ticketId: string) {
         if (!projectId) {
             const { data: newProject, error: projectError } = await supabase
                 .from('projects')
-                .insert({
+                .insert(withOrg({
                     name: ticket.position,
                     quota: ticket.quantity,
                     status: 'Active',
                     created_by: user?.id
-                })
+                }))
                 .select()
                 .maybeSingle();
 
@@ -88,7 +90,7 @@ export async function approveTicket(ticketId: string) {
 
         if (count === 0) {
             await supabase.from('pipeline_stages').insert(
-                defaultStages.map(s => ({ ...s, project_id: projectId }))
+                defaultStages.map(s => withOrg({ ...s, project_id: projectId }))
             );
         }
 
@@ -128,8 +130,8 @@ export async function rejectTicket(ticketId: string) {
     try {
         const { data: { user } } = await supabase.auth.getUser();
 
-        // Lấy thông tin ticket trước khi update
-        const { data: ticket } = await supabase.from('tickets').select('*').eq('id', ticketId).maybeSingle();
+        // Lấy thông tin ticket trước khi update (chỉ trong phạm vi org của user)
+        const { data: ticket } = await supabase.from('tickets').select('*').eq('id', ticketId).eq('org_id', getOrgId()).maybeSingle();
 
         const { error } = await supabase
             .from('tickets')

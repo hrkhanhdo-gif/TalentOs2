@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Building2, ChevronDown, Check, Plus, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
+import { createClientComponentClient } from '@supabase/auth-helpers-nextjs';
 
 export function OrgSwitcher() {
     const [isOpen, setIsOpen] = useState(false);
@@ -11,19 +12,22 @@ export function OrgSwitcher() {
     const [orgs, setOrgs] = useState<any[]>([]);
     const [currentOrgId, setCurrentOrgId] = useState<string | null>(null);
     const router = useRouter();
+    const supabase = createClientComponentClient();
 
     useEffect(() => {
         const fetchOrgs = async () => {
             try {
                 const res = await fetch('/api/org/my-orgs');
                 const data = await res.json();
-                if (data.success) {
+                if (data.success && data.orgs.length > 0) {
                     setOrgs(data.orgs);
-                    // Giả định org hiện tại lấy từ JWT hoặc state của app
-                    // Ở đây ta có thể parse JWT hoặc gọi 1 endpoint /api/org/me
-                    const meRes = await fetch('/api/auth/me'); // Giả định endpoint này tồn tại hoặc dùng helper
-                    const meData = await meRes.json();
-                    setCurrentOrgId(meData.user?.app_metadata?.org_id);
+                    // Lấy org_id từ dữ liệu
+                    setCurrentOrgId(data.orgs[0].org_id);
+                } else {
+                    // Fallback nếu không có
+                    const { data: { user } } = await supabase.auth.getUser();
+                    setCurrentOrgId(user?.user_metadata?.org_id || null);
+                     setOrgs([{ org_id: user?.user_metadata?.org_id, organization: { name: 'Công ty của bạn' }, role: user?.user_metadata?.role || 'Admin' }]);
                 }
             } catch (error) {
                 console.error("Lỗi khi tải danh sách tổ chức:", error);
@@ -32,7 +36,7 @@ export function OrgSwitcher() {
             }
         };
         fetchOrgs();
-    }, []);
+    }, [supabase]);
 
     const currentOrg = orgs.find(o => o.org_id === currentOrgId)?.organization || orgs[0]?.organization;
 

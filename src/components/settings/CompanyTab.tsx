@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Ban, Loader2, Save, Plus, X } from 'lucide-react';
-import { companyApi } from '@/lib/database';
+import { Ban, Loader2, Save, Plus, X, ExternalLink } from 'lucide-react';
+import { companyApi, orgApi } from '@/lib/database';
+import { waitForAuth } from '@/lib/supabase';
 import { CompanyInfo } from '@/lib/types';
 import { useAppContext } from '@/context/AppContext';
 import toast from 'react-hot-toast';
@@ -32,12 +33,24 @@ export function CompanyTab() {
 
     const loadData = async () => {
         try {
-            const [infoData, addrData, signData] = await Promise.all([
+            setIsLoading(true);
+            const orgId = await waitForAuth();
+            if (!orgId) return;
+
+            const [infoData, addrData, signData, orgData] = await Promise.all([
                 companyApi.get(),
                 companyApi.getAddresses(),
-                companyApi.getSigners()
+                companyApi.getSigners(),
+                orgApi.getDetails()
             ]);
-            if (infoData) setCompanyInfo(infoData);
+            
+            if (infoData) {
+                const combinedInfo = { ...infoData };
+                if (orgData?.slug) {
+                    combinedInfo.slug = orgData.slug;
+                }
+                setCompanyInfo(combinedInfo);
+            }
             setAddresses(addrData || []);
             setSigners(signData || []);
         } catch (error) {
@@ -55,9 +68,18 @@ export function CompanyTab() {
     const handleSave = async () => {
         setIsSaving(true);
         try {
-            const result = await companyApi.update(companyInfo);
-            if (result) {
-                setCompanyInfo(result);
+            // Lưu song song thông tin công ty và Slug (ở 2 bảng khác nhau)
+            const [infoResult, orgResult] = await Promise.all([
+                companyApi.update(companyInfo),
+                companyInfo.slug ? orgApi.updateSlug(companyInfo.slug) : Promise.resolve(null)
+            ]);
+
+            if (infoResult) {
+                const finalInfo = { ...infoResult };
+                if (orgResult?.slug) {
+                    finalInfo.slug = orgResult.slug;
+                }
+                setCompanyInfo(finalInfo);
             }
             toast.success(t('profile_saved'));
         } catch (error: any) {
@@ -151,6 +173,36 @@ export function CompanyTab() {
                             className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none transition-all" 
                             placeholder={t('company_name_placeholder')} 
                         />
+                    </div>
+                    <div>
+                        <label className="text-xs font-black text-slate-500 uppercase tracking-widest mb-2 block flex items-center justify-between">
+                            <span className="flex items-center gap-2">
+                                Slug (Đường dẫn Careers)
+                                <span className="text-[8px] bg-slate-100 px-2 py-0.5 rounded text-slate-400 font-normal normal-case">ví dụ: /cong-ty-abc/careers</span>
+                            </span>
+                            {companyInfo.slug && (
+                                <a 
+                                    href={`/${companyInfo.slug}/careers`} 
+                                    target="_blank" 
+                                    className="text-[10px] font-black text-blue-500 hover:text-blue-600 flex items-center gap-1 transition-colors"
+                                >
+                                    Xem trang <ExternalLink size={10} />
+                                </a>
+                            )}
+                        </label>
+                        <div className="relative">
+                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-bold">/</span>
+                            <input 
+                                type="text" 
+                                value={companyInfo.slug || ''}
+                                onChange={(e) => {
+                                    const val = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-');
+                                    handleChange('slug', val);
+                                }}
+                                className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-4 py-3 text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none transition-all text-primary" 
+                                placeholder="ten-cong-ty" 
+                            />
+                        </div>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div>

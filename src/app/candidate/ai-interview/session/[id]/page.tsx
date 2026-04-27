@@ -13,11 +13,19 @@ export default function AIInterviewSessionPage({ params }: { params: { id: strin
   const [isRecording, setIsRecording] = useState(false);
   const [answers, setAnswers] = useState<string[]>([]);
   const [isEvaluating, setIsEvaluating] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(60); 
+  const [isSaving, setIsSaving] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(120); 
   const [messages, setMessages] = useState<any[]>([]);
   const [totalQuestions, setTotalQuestions] = useState(10);
   const [isGeneratingNext, setIsGeneratingNext] = useState(false);
   const [blurCount, setBlurCount] = useState(0);
+
+  // Voice Settings
+  const [showSettings, setShowSettings] = useState(false);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [selectedVoiceName, setSelectedVoiceName] = useState<string>('');
+  const [voiceRate, setVoiceRate] = useState(0.9);
+  const [voicePitch, setVoicePitch] = useState(1.0);
 
   const [transcript, setTranscript] = useState('');
   const recognitionRef = useRef<any>(null);
@@ -31,27 +39,17 @@ export default function AIInterviewSessionPage({ params }: { params: { id: strin
 
   const speakQuestion = (text: string) => {
     if (!window.speechSynthesis) return;
-    window.speechSynthesis.cancel(); // Stop current speech
+    window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     
-    // Select voice based on gender and language
-    const voices = window.speechSynthesis.getVoices();
-    const isEnglish = sessionData?.config?.language === 'en';
-    const targetGender = sessionData?.config?.gender || 'Female';
-    
-    // Basic heuristics for voice selection
-    const voice = voices.find(v => {
-      const name = v.name.toLowerCase();
-      const langMatch = isEnglish ? v.lang.startsWith('en') : v.lang.startsWith('vi');
-      const genderMatch = targetGender === 'Male' ? 
-        (name.includes('male') || name.includes('david') || name.includes('trung')) : 
-        (name.includes('female') || name.includes('google') || name.includes('lan') || name.includes('linh'));
-      return langMatch && genderMatch;
-    }) || voices.find(v => isEnglish ? v.lang.startsWith('en') : v.lang.startsWith('vi'));
+    // Select voice from state or fallback
+    const voice = voices.find(v => v.name === selectedVoiceName) || 
+                  voices.find(v => v.lang.startsWith(sessionData?.config?.language === 'en' ? 'en' : 'vi')) ||
+                  voices[0];
 
     if (voice) utterance.voice = voice;
-    utterance.rate = 0.9;
-    utterance.pitch = targetGender === 'Male' ? 0.9 : 1.1;
+    utterance.rate = voiceRate;
+    utterance.pitch = voicePitch;
     window.speechSynthesis.speak(utterance);
   };
 
@@ -62,6 +60,23 @@ export default function AIInterviewSessionPage({ params }: { params: { id: strin
   }, [currentQuestionIndex, questions, sessionData]);
 
   useEffect(() => {
+    // Init Voices
+    const loadVoices = () => {
+      const v = window.speechSynthesis.getVoices();
+      setVoices(v);
+      
+      // Load saved settings
+      const savedVoice = localStorage.getItem('ai_interview_voice');
+      if (savedVoice) setSelectedVoiceName(savedVoice);
+      const savedRate = localStorage.getItem('ai_interview_rate');
+      if (savedRate) setVoiceRate(parseFloat(savedRate));
+    };
+    
+    loadVoices();
+    if (window.speechSynthesis.onvoiceschanged !== undefined) {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
     const savedData = localStorage.getItem('ai_interview_session');
     if (savedData) {
       const parsed = JSON.parse(savedData);
@@ -69,7 +84,22 @@ export default function AIInterviewSessionPage({ params }: { params: { id: strin
       const initialQuestions = parsed.questions || [];
       setQuestions(initialQuestions);
       setTotalQuestions(parsed.config?.questionCount || 10);
-      if (initialQuestions.length > 0) {
+      
+      // Resume logic: if there is state, restore it
+      if (parsed.currentIndex !== undefined) {
+          setCurrentQuestionIndex(parsed.currentIndex);
+          setAnswers(parsed.answers || []);
+          // Restore messages history for AI context
+          const history: any[] = [];
+          (parsed.questions || []).forEach((q: string, i: number) => {
+              if (i < parsed.currentIndex) {
+                  history.push({ role: 'assistant', content: q });
+                  if (parsed.answers[i]) history.push({ role: 'user', content: parsed.answers[i] });
+              }
+          });
+          history.push({ role: 'assistant', content: initialQuestions[parsed.currentIndex] });
+          setMessages(history);
+      } else if (initialQuestions.length > 0) {
         setMessages([{ role: 'assistant', content: initialQuestions[0] }]);
       }
     }
@@ -252,12 +282,46 @@ export default function AIInterviewSessionPage({ params }: { params: { id: strin
     }
   };
 
+  const handleSaveAndExit = async () => {
+    setIsSaving(true);
+    try {
+        const currentAnswers = [...answers];
+        currentAnswers[currentQuestionIndex] = transcript.trim();
+        
+        // Save to DB
+        await fetch('/api/ai-interview/progress', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                session_id: sessionData?.sessionId,
+                current_index: currentQuestionIndex,
+                responses: currentAnswers
+            })
+        });
+
+        // Update LocalStorage for good measure
+        const updatedSession = {
+            ...sessionData,
+            currentIndex: currentQuestionIndex,
+            answers: currentAnswers
+        };
+        localStorage.setItem('ai_interview_session', JSON.stringify(updatedSession));
+
+        router.push('/dashboard/candidate');
+    } catch (err) {
+        console.error("Error saving progress:", err);
+        alert("Không thể lưu tiến trình. Vui lòng thử lại.");
+    } finally {
+        setIsSaving(false);
+    }
+  };
+
   return (
     <div className="bg-[#0a0f1a] text-white min-h-screen font-body flex flex-col justify-between p-8 antialiased">
       {/* Top Header */}
       <header className="flex justify-between items-center bg-white/5 backdrop-blur-3xl border border-white/10 p-5 rounded-[2rem] shadow-2xl animate-in fade-in slide-in-from-top-4 duration-700">
         <div className="flex items-center gap-6">
-          <div className="w-12 h-12 bg-landing-primary rounded-2xl flex items-center justify-center font-black font-headline text-lg shadow-lg shadow-landing-primary/20 transition-transform hover:scale-105 active:scale-95">OS</div>
+          <Link href="/dashboard/candidate" className="w-12 h-12 bg-landing-primary rounded-2xl flex items-center justify-center font-black font-headline text-lg shadow-lg shadow-landing-primary/20 transition-transform hover:scale-105 active:scale-95 text-white">OS</Link>
           <div>
             <h2 className="text-sm font-black font-headline leading-none tracking-tight">AI Interview Session</h2>
             <p className="text-[10px] text-white/40 uppercase tracking-[0.3em] font-black mt-1.5 flex items-center gap-2">
@@ -266,19 +330,41 @@ export default function AIInterviewSessionPage({ params }: { params: { id: strin
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-10">
+        <div className="flex items-center gap-4">
           <div className="hidden md:flex items-center gap-4">
             <span className="text-[10px] font-black text-white/30 uppercase tracking-[0.2em]">Tiến trình:</span>
             <div className="flex gap-1.5">
-              {questions.map((_, i) => (
+              {Array.from({ length: totalQuestions }).map((_, i) => (
                 <div key={i} className={`h-1.5 w-8 rounded-full transition-all duration-500 ${i <= currentQuestionIndex ? 'bg-landing-primary shadow-[0_0_10px_rgba(0,88,190,0.5)]' : 'bg-white/5'}`}></div>
               ))}
             </div>
           </div>
           <div className="h-10 w-px bg-white/10 mx-2"></div>
-          <div className="flex items-center gap-3 bg-red-500/10 text-red-400 px-5 py-2.5 rounded-full border border-red-500/20 shadow-inner">
+          
+          <button 
+            onClick={() => setShowSettings(true)}
+            className="w-10 h-10 flex items-center justify-center bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl text-white transition-all shadow-xl"
+            title="Cài đặt giọng nói"
+          >
+            <span className="material-symbols-outlined text-xl">settings</span>
+          </button>
+
+          <button 
+            onClick={handleSaveAndExit}
+            disabled={isSaving}
+            className="flex items-center gap-2 px-5 py-2.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl text-white transition-all text-xs font-black uppercase tracking-widest disabled:opacity-50"
+          >
+            {isSaving ? (
+                <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
+            ) : (
+                <span className="material-symbols-outlined text-sm">pause_circle</span>
+            )}
+            Tạm dừng
+          </button>
+
+          <div className="flex items-center gap-3 bg-red-500/10 text-red-400 px-5 py-2.5 rounded-full border border-red-500/20 shadow-inner min-w-[100px] justify-center">
             <span className="material-symbols-outlined text-sm font-bold animate-pulse" style={{ fontVariationSettings: "'FILL' 1" }}>timer</span>
-            <span className="text-sm font-black tabular-nums">00:{timeLeft < 10 ? `0${timeLeft}` : timeLeft}</span>
+            <span className="text-sm font-black tabular-nums">{Math.floor(timeLeft / 60)}:{timeLeft % 60 < 10 ? `0${timeLeft % 60}` : timeLeft % 60}</span>
           </div>
         </div>
       </header>
@@ -305,7 +391,7 @@ export default function AIInterviewSessionPage({ params }: { params: { id: strin
                     <span className="text-[10px] font-black uppercase tracking-[0.2em] text-landing-primary">AI Interviewer is speaking...</span>
                   </div>
                   <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
-                    <h3 className="text-3xl lg:text-4xl font-black font-headline leading-relaxed text-white drop-shadow-sm flex-grow">
+                    <h3 className="text-xl lg:text-2xl font-black font-headline leading-relaxed text-white drop-shadow-sm flex-grow">
                       {isGeneratingNext ? (
                         <span className="opacity-50 animate-pulse">Đang chuẩn bị câu hỏi tiếp theo...</span>
                       ) : (
@@ -429,6 +515,77 @@ export default function AIInterviewSessionPage({ params }: { params: { id: strin
       <footer className="py-6 text-center">
         <p className="text-[10px] text-white/10 font-black uppercase tracking-[0.5em]">TalentOS AI Precision Interview Engine v1.0.4 • BẢO MẬT TUYỆT ĐỐI</p>
       </footer>
+
+      {/* Settings Modal */}
+      {showSettings && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-[#0a0f1a]/80 backdrop-blur-md animate-in fade-in duration-300">
+              <div className="bg-[#1a2333] border border-white/10 w-full max-w-md rounded-[2.5rem] p-8 shadow-3xl animate-in zoom-in-95 duration-300">
+                  <div className="flex justify-between items-center mb-8">
+                      <h3 className="text-xl font-black font-headline">Cài đặt giọng nói</h3>
+                      <button onClick={() => setShowSettings(false)} className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 transition-colors">
+                          <span className="material-symbols-outlined">close</span>
+                      </button>
+                  </div>
+
+                  <div className="space-y-8">
+                      <div>
+                          <label className="text-[10px] font-black uppercase tracking-widest text-white/40 block mb-3">Chọn giọng đọc</label>
+                          <select 
+                            value={selectedVoiceName}
+                            onChange={(e) => {
+                                setSelectedVoiceName(e.target.value);
+                                localStorage.setItem('ai_interview_voice', e.target.value);
+                            }}
+                            className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-sm text-white focus:outline-none focus:ring-2 focus:ring-landing-primary overflow-hidden"
+                          >
+                              {voices.map(v => (
+                                  <option key={v.name} value={v.name} className="bg-[#1a2333]">{v.name} ({v.lang})</option>
+                              ))}
+                          </select>
+                      </div>
+
+                      <div>
+                          <div className="flex justify-between mb-3 text-[10px] font-black uppercase tracking-widest text-white/40">
+                              <label>Tốc độ đọc (Speed)</label>
+                              <span className="text-landing-primary">{voiceRate}x</span>
+                          </div>
+                          <input 
+                            type="range" min="0.5" max="1.5" step="0.1" 
+                            value={voiceRate} 
+                            onChange={(e) => {
+                                const val = parseFloat(e.target.value);
+                                setVoiceRate(val);
+                                localStorage.setItem('ai_interview_rate', val.toString());
+                            }}
+                            className="w-full h-1.5 bg-white/10 rounded-full appearance-none cursor-pointer accent-landing-primary"
+                          />
+                          <div className="flex justify-between mt-2 text-[8px] text-white/20 font-bold uppercase">
+                              <span>Chậm</span>
+                              <span>Mặc định (1x)</span>
+                              <span>Nhanh</span>
+                          </div>
+                      </div>
+
+                      <div className="pt-4">
+                        <button 
+                            onClick={() => speakQuestion("Chào bạn, đây là mẫu giọng đọc của tôi tại TalentOS.")}
+                            className="w-full py-4 bg-white/5 border border-white/10 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-white/10 transition-all flex items-center justify-center gap-3"
+                        >
+                            <span className="material-symbols-outlined text-sm">volume_up</span>
+                            Nghe thử giọng đọc
+                        </button>
+                      </div>
+                  </div>
+
+                  <button 
+                    onClick={() => setShowSettings(false)}
+                    className="w-full mt-10 py-5 bg-landing-primary text-white rounded-2xl font-black uppercase tracking-widest shadow-xl shadow-landing-primary/20 active:scale-95 transition-all text-xs"
+                  >
+                      Hoàn tất cấu hình
+                  </button>
+              </div>
+          </div>
+      )}
     </div>
   );
 }

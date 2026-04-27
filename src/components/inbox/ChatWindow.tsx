@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { SocialConversation, SocialMessage } from '@/lib/types';
-import { chatApi, storageApi } from '@/lib/database';
+import { socialApi, storageApi } from '@/lib/database';
+import { sendFacebookMessage } from '@/app/actions/social';
 import { 
     Send, 
     Image as ImageIcon, 
@@ -12,9 +13,12 @@ import {
     CheckCheck,
     MoreHorizontal,
     Phone,
-    Video
+    Video,
+    X,
+    MessageCircle
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import { supabase } from '@/lib/supabase';
 
 interface ChatWindowProps {
     conversation: SocialConversation;
@@ -34,6 +38,26 @@ export default function ChatWindow({ conversation }: ChatWindowProps) {
 
     useEffect(() => {
         loadMessages();
+        
+        // Subscribe to real-time messages for this conversation
+        const channel = supabase
+            .channel(`convo-${conversation.id}`)
+            .on('postgres_changes', {
+                event: 'INSERT',
+                schema: 'public',
+                table: 'social_messages',
+                filter: `conversation_id=eq.${conversation.id}`
+            }, (payload) => {
+                setMessages(prev => {
+                    if (prev.find(m => m.id === payload.new.id)) return prev;
+                    return [...prev, payload.new as SocialMessage];
+                });
+            })
+            .subscribe();
+
+        return () => {
+            supabase.removeChannel(channel);
+        };
     }, [conversation.id]);
 
     useEffect(() => {
@@ -43,7 +67,7 @@ export default function ChatWindow({ conversation }: ChatWindowProps) {
     async function loadMessages() {
         try {
             setIsLoading(true);
-            const data = await chatApi.getMessages(conversation.id);
+            const data = await socialApi.getMessages(conversation.id);
             setMessages(data);
         } catch (error) {
             console.error("Lỗi tải tin nhắn:", error);
@@ -64,21 +88,22 @@ export default function ChatWindow({ conversation }: ChatWindowProps) {
 
         setIsSending(true);
         try {
-            const data = await chatApi.sendMessage({
-                conversation_id: conversation.id,
-                content: newMessage || (attachmentUrl ? `[Đính kèm: ${attachmentName}]` : ''),
-                attachment_url: attachmentUrl,
-                sender_role: 'Recruiter',
-                sender_name: 'Recruiter (TalentOS)'
-            });
-            if (data) {
-                setMessages([...messages, data]);
+            const result = await sendFacebookMessage(
+                conversation.id,
+                newMessage || (attachmentUrl ? `[Đính kèm: ${attachmentName}]` : ''),
+                conversation.account_id,
+                conversation.external_id
+            );
+            
+            if (result.success) {
                 setNewMessage('');
                 setAttachmentUrl(null);
                 setAttachmentName(null);
+            } else {
+                toast.error(result.error || "Lỗi gửi tin nhắn");
             }
         } catch (error) {
-            toast.error("Lỗi gửi tin nhắn");
+            toast.error("Lỗi hệ thống khi gửi tin nhắn");
         } finally {
             setIsSending(false);
         }
@@ -126,14 +151,14 @@ export default function ChatWindow({ conversation }: ChatWindowProps) {
             <div className="px-8 py-4 border-b border-slate-100 flex items-center justify-between">
                 <div className="flex items-center gap-4">
                     <div className="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center overflow-hidden border border-slate-200">
-                        {conversation.customer_avatar ? (
-                            <img src={conversation.customer_avatar} alt={conversation.customer_name} className="w-full h-full object-cover" />
+                        {conversation.participant_avatar ? (
+                            <img src={conversation.participant_avatar} alt={conversation.participant_name} className="w-full h-full object-cover" />
                         ) : (
-                            <span className="text-sm font-black text-slate-400">{conversation.customer_name.charAt(0)}</span>
+                            <span className="text-sm font-black text-slate-400">{conversation.participant_name?.charAt(0) || '?'}</span>
                         )}
                     </div>
                     <div>
-                        <h3 className="text-sm font-black text-slate-900 uppercase tracking-tight">{conversation.customer_name}</h3>
+                        <h3 className="text-sm font-black text-slate-900 uppercase tracking-tight">{conversation.participant_name}</h3>
                         <div className="flex items-center gap-2">
                             <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></div>
                             <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Đang trực tuyến</span>
@@ -163,19 +188,19 @@ export default function ChatWindow({ conversation }: ChatWindowProps) {
                     </div>
                 ) : (
                     messages.map((msg, idx) => {
-                        const isMe = msg.sender_role === 'Recruiter';
+                        const isMe = msg.is_from_me;
                         return (
                             <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'} group`}>
                                 <div className={`max-w-[70%] space-y-1`}>
                                     {!isMe && (
-                                        <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1">{msg.sender_name}</p>
+                                        <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1">{conversation.participant_name}</p>
                                     )}
                                     <div className={`p-4 rounded-2xl text-sm font-bold shadow-sm ${isMe ? 'bg-slate-900 text-white rounded-tr-none' : 'bg-white text-slate-700 border border-slate-100 rounded-tl-none'}`}>
-                                        {msg.content}
-                                        {msg.attachment_url && (
+                                        {msg.text}
+                                        {msg.attachments && (
                                             <div className="mt-2 p-2 bg-black/5 rounded-lg border border-black/10 flex items-center gap-2">
                                                 <ImageIcon size={14} className={isMe ? 'text-emerald-400' : 'text-slate-400'} />
-                                                <a href={msg.attachment_url} target="_blank" rel="noopener noreferrer" className="text-[10px] underline truncate hover:opacity-80">Xem đính kèm</a>
+                                                <span className="text-[10px] underline truncate hover:opacity-80">Xem đính kèm</span>
                                             </div>
                                         )}
                                     </div>
@@ -212,7 +237,7 @@ export default function ChatWindow({ conversation }: ChatWindowProps) {
                             <div className="absolute -top-10 left-4 bg-emerald-50 border border-emerald-100 px-3 py-1.5 rounded-t-xl flex items-center gap-2 animate-in slide-in-from-bottom-2">
                                 <ImageIcon size={14} className="text-emerald-500" />
                                 <span className="text-[10px] font-bold text-emerald-700 truncate max-w-[200px]">{attachmentName}</span>
-                                <button type="button" onClick={() => { setAttachmentUrl(null); setAttachmentName(null); }} className="text-emerald-400 hover:text-rose-500"><X className="w-3 h-3" /></button>
+                                <button type="button" onClick={() => { setAttachmentUrl(null); setAttachmentName(null); }} className="text-emerald-400 hover:text-rose-500"><X size={12} /></button>
                             </div>
                         )}
                         <input 
@@ -247,23 +272,4 @@ export default function ChatWindow({ conversation }: ChatWindowProps) {
             </div>
         </div>
     );
-}
-
-function MessageCircle({ size, className }: { size: number, className?: string }) {
-    return (
-        <svg
-            className={className}
-            xmlns="http://www.w3.org/2000/svg"
-            width={size}
-            height={size}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-        >
-            <path d="m3 21 1.9-5.7a8.5 8.5 0 1 1 3.8 3.8z" />
-        </svg>
-    )
 }

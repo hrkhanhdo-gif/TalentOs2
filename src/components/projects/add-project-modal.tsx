@@ -173,7 +173,7 @@ export function AddProjectModal({ isOpen, onClose, onSuccess, editProject }: Add
                 <div className="flex-1 overflow-y-auto p-6 bg-slate-50/50 space-y-6 custom-scrollbar">
                     
                     <div className="bg-white border text-sm font-medium border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
-                        <div className="grid grid-cols-2 gap-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-1.5">
                                 <label className="text-xs font-bold text-slate-600">Tên Dự án <span className="text-rose-500">*</span></label>
                                 <input 
@@ -181,7 +181,7 @@ export function AddProjectModal({ isOpen, onClose, onSuccess, editProject }: Add
                                     placeholder="VD: Tuyển dụng Chuyên viên Kinh doanh Quý I/2026"
                                     value={formData.name}
                                     onChange={(e) => setFormData({...formData, name: e.target.value})}
-                                    className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-teal-500/20 outline-none transition-all"
+                                    className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-teal-500/20 outline-none transition-all"
                                 />
                             </div>
                             <div className="space-y-1.5">
@@ -190,19 +190,19 @@ export function AddProjectModal({ isOpen, onClose, onSuccess, editProject }: Add
                                     placeholder="VD: PROJ_001"
                                     value={formData.code}
                                     onChange={(e) => setFormData({...formData, code: e.target.value})}
-                                    className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-teal-500/20 outline-none"
+                                    className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-teal-500/20 outline-none"
                                 />
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-4 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                             <div className="space-y-1.5">
                                 <label className="text-xs font-bold text-slate-600">Ngày bắt đầu</label>
                                 <input 
                                     type="date"
                                     value={formData.start_date}
                                     onChange={(e) => setFormData({...formData, start_date: e.target.value})}
-                                    className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-teal-500/20 outline-none"
+                                    className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-teal-500/20 outline-none"
                                 />
                             </div>
                             <div className="space-y-1.5">
@@ -211,7 +211,7 @@ export function AddProjectModal({ isOpen, onClose, onSuccess, editProject }: Add
                                     type="date"
                                     value={formData.end_date}
                                     onChange={(e) => setFormData({...formData, end_date: e.target.value})}
-                                    className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-teal-500/20 outline-none"
+                                    className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-teal-500/20 outline-none"
                                 />
                             </div>
                             <div className="space-y-1.5">
@@ -221,7 +221,7 @@ export function AddProjectModal({ isOpen, onClose, onSuccess, editProject }: Add
                                     min="1"
                                     value={formData.quota}
                                     onChange={(e) => setFormData({...formData, quota: Number(e.target.value)})}
-                                    className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-teal-500/20 outline-none"
+                                    className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-teal-500/20 outline-none"
                                 />
                             </div>
                             <div className="space-y-1.5">
@@ -231,18 +231,18 @@ export function AddProjectModal({ isOpen, onClose, onSuccess, editProject }: Add
                                     placeholder="20.000.000"
                                     value={formData.budget}
                                     onChange={(e) => setFormData({...formData, budget: Number(e.target.value)})}
-                                    className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-teal-500/20 outline-none"
+                                    className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-teal-500/20 outline-none"
                                 />
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="space-y-1.5">
                                 <label className="text-xs font-bold text-slate-600">Quản trị Dự án</label>
                                 <select 
                                     value={formData.manager_id}
                                     onChange={(e) => setFormData({...formData, manager_id: e.target.value})}
-                                    className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-teal-500/20 outline-none cursor-pointer"
+                                    className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-teal-500/20 outline-none cursor-pointer"
                                 >
                                     <option value="">-- Chọn người phụ trách --</option>
                                     {managers.map(m => (
@@ -255,7 +255,7 @@ export function AddProjectModal({ isOpen, onClose, onSuccess, editProject }: Add
                                 <select 
                                     value={formData.status}
                                     onChange={(e) => setFormData({...formData, status: e.target.value as any})}
-                                    className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold text-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none cursor-pointer"
+                                    className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none cursor-pointer"
                                 >
                                     <option value="Active">Đang hoạt động</option>
                                     <option value="On Hold">Tạm dừng</option>

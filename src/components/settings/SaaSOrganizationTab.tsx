@@ -7,6 +7,7 @@ import {
     UserPlus, Crown, Shield, User
 } from 'lucide-react';
 import { orgApi } from '@/lib/database';
+import { waitForAuth } from '@/lib/supabase';
 import { useAppContext } from '@/context/AppContext';
 import toast from 'react-hot-toast';
 
@@ -26,8 +27,11 @@ export function SaaSOrganizationTab() {
     }, []);
 
     const loadData = async () => {
-        setIsLoading(true);
         try {
+            setIsLoading(true);
+            const orgId = await waitForAuth();
+            if (!orgId) return;
+
             // Lấy danh sách tổ chức của tôi
             const response = await fetch('/api/org/my-orgs');
             const data = await response.json();

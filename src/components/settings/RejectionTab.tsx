@@ -6,6 +6,7 @@ import {
     Save, X, Info, ShieldAlert
 } from 'lucide-react';
 import { systemSettingsApi } from '@/lib/database';
+import { waitForAuth } from '@/lib/supabase';
 import { SystemSetting } from '@/lib/types';
 import toast from 'react-hot-toast';
 
@@ -27,6 +28,10 @@ export function RejectionTab() {
 
     const loadData = async () => {
         try {
+            setIsLoading(true);
+            const orgId = await waitForAuth();
+            if (!orgId) return;
+
             const [companyData, candidateData] = await Promise.all([
                 systemSettingsApi.getByType('REJECTION_COMPANY'),
                 systemSettingsApi.getByType('REJECTION_CANDIDATE')

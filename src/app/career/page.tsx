@@ -7,12 +7,8 @@ import { careersApi, storageApi } from '@/lib/database';
 import { Ticket } from '@/lib/types';
 
 // Mock Data for Culture
-const COMPANY_CULTURE = [
-    { id: 1, title: 'Đam mê Công nghệ', desc: 'Luôn cập nhật và áp dụng những công nghệ/framework mới nhất vào sản phẩm.', icon: Cpu },
-    { id: 2, title: 'Nhân sự là Cốt lõi', desc: 'Môi trường Flat, mọi ý kiến đều được lắng nghe và tôn trọng.', icon: Heart },
-    { id: 3, title: 'Tốc độ & Đổi mới', desc: 'Fast-paced, Agile, linh hoạt để đưa sản phẩm ứng dụng thực tế nhanh nhất.', icon: Rocket },
-    { id: 4, title: 'Work-life Balance', desc: 'Hybrid working, không gian văn phòng mở, free drinks/snacks.', icon: Users },
-];
+// Culture data should be managed via System Settings or a dedicated API
+const COMPANY_CULTURE: any[] = [];
 
 // Helper to clean UUID from position names
 const cleanUUID = (text: string) => {

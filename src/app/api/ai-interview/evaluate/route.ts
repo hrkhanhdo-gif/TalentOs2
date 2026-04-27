@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchWithRetry } from '@/lib/ai-utils';
-import { supabase } from '@/lib/supabase';
+import { supabase, getOrgId } from '@/lib/supabase';
 
 export async function POST(req: NextRequest) {
   try {
@@ -23,47 +23,71 @@ Vị trí: ${position} / Cấp độ đánh giá: ${level}
 ${levelInstructions[level] || levelInstructions['Medium']}
 Ngôn ngữ: ${language === 'vi' ? 'Tiếng Việt' : 'Tiếng Anh'}
 
+LƯU Ý QUAN TRỌNG VỀ GIỌNG NÓI (PHẢI ĐỌC KỸ VÀ ÁP DỤNG):
+Toàn bộ câu trả lời của ứng viên là output từ Speech-to-Text (STT) với giọng Việt Nam. Do đó rất hay bị sai chính tả các từ tiếng Anh chuyên ngành. 
+Bạn **PHẢI** chủ động sửa lỗi và hiểu đúng ý ứng viên trước khi chấm điểm.
+
+Các ví dụ lỗi phổ biến cần sửa:
+- "linh tinh" / "link tin" → LinkedIn
+- "sọt sinh" / "sọt sinh ứng viên" → Sourcing (tìm kiếm ứng viên)
+- "ai" → AI
+- "giê vờ" / "java" → Java
+- "ga mê đê vê lốp pơ" → Game Developer
+- "rắc tơ" / "ri ắc" → React
+- "nốt js" → Node.js
+- "phờ ron ten" → Frontend
+- "bắc ken" → Backend
+- "ten so phờ lo" → TensorFlow
+- "kiu benê tê" → Kubernetes
+- "dốc cơ" → Docker
+
+Hãy suy luận ngữ cảnh để sửa lỗi trước khi đánh giá chất lượng câu trả lời. Chỉ chấm điểm dựa trên ý nghĩa thực sự sau khi đã sửa, không chấm điểm theo literal text (nghĩa đen văn bản lỗi).
+
 Nội dung phỏng vấn (Dưới dạng câu hỏi và câu trả lời):
 ${responses.map((r: any, i: number) => `Câu hỏi ${i+1}: ${r.question}\nTrả lời: ${r.answer || '(Ứng viên không trả lời)'}`).join('\n\n')}
 
 Yêu cầu đánh giá:
-1. Tổng điểm (thang điểm 10). Tổng điểm phải phản ánh đúng độ khó ${level}.
-2. Nhận xét tổng quan về buổi phỏng vấn (2-3 câu súc tích).
-3. Đánh giá chi tiết cho TỪNG câu hỏi kèm điểm số và phản hồi góp ý cụ thể.
-4. Phân tích Thái độ & Cảm xúc (Soft Skills & Sentiment): Dựa trên cách trả lời, hãy nhận xét về thái độ (tích cực/bi quan), cảm xúc (tự tin/lo lắng) và các kỹ năng mềm bộc lộ qua ngôn từ.
-5. Chấm điểm 4 trụ cột năng lực (0-100%): Kỹ năng giao tiếp, Kiến thức chuyên môn, Giải quyết vấn đề, Sự tự tin.
+1. Tổng điểm (thang điểm 10).
+2. Nhận xét tổng quan (2-3 câu).
+3. Đánh giá chi tiết cho TỪNG câu hỏi.
+4. Phân tích Thái độ & năng lực.
+5. Đảm bảo JSON hợp lệ, KHÔNG thêm văn bản ngoài JSON.
 
-Trả về MỘT ĐỐI TƯỢNG JSON duy nhất đúng định dạng sau (không thêm văn bản khác):
+BẮT BUỘC phải trả về đúng cấu trúc sau và hoàn chỉnh:
 {
-  "totalScore": 8.5,
-  "score": 85,
-  "summary": "Phần giới thiệu tốt, tuy nhiên cần chi tiết hơn về mặt kỹ thuật trong câu 3.",
-  "feedback": "Phần giới thiệu tốt, tuy nhiên cần chi tiết hơn về mặt kỹ thuật trong câu 3.",
+  "totalScore": number (0-10),
+  "summary": "Nhận xét tổng quan",
   "details": [
-    { "question": "...", "answer": "...", "score": 9.0, "feedback": "..." },
-    ...
+    {
+      "question": "Câu hỏi gốc",
+      "original_answer": "Câu trả lời thô từ STT",
+      "corrected_answer": "Phiên bản đã sửa lỗi STT",
+      "score": number,
+      "feedback": "Nhận xét chi tiết"
+    }
   ],
   "skills": [
-    { "name": "Kỹ năng giao tiếp", "level": 90 },
-    { "name": "Kiến thức chuyên môn", "level": 85 },
-    { "name": "Giải quyết vấn đề", "level": 75 },
-    { "name": "Sự tự tin", "level": 95 }
+    { "name": "Tên kỹ năng", "level": number (0-100) }
   ],
   "softSkills": {
-    "sentiment": "Tích cực/Hào hứng",
-    "attitude": "Cầu thị, trung thực",
-    "evaluation": "Ứng viên có kỹ năng mềm tốt, biết cách lắng nghe và phản hồi gãy gọn."
+    "sentiment": "Tích cực / Trung lập / Tiêu cực",
+    "attitude": "...",
+    "evaluation": "..."
   }
 }
 `;
 
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent?key=${apiKey}`;
     const response = await fetchWithRetry(geminiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.2, response_mime_type: "application/json" }
+            generationConfig: { 
+                temperature: 0.2, 
+                response_mime_type: "application/json",
+                maxOutputTokens: 4096
+            }
         })
     });
 
@@ -74,37 +98,83 @@ Trả về MỘT ĐỐI TƯỢNG JSON duy nhất đúng định dạng sau (khô
     }
 
     const resultData = await response.json();
-    const evaluationText = resultData.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-    let evaluation;
+    let evaluationText = resultData.candidates?.[0]?.content?.parts?.map((p: any) => p.text || '').join('').trim() || "{}";
+    
+    // Dọn dẹp mạnh
+    evaluationText = evaluationText
+        .replace(/```json\s*/g, '')
+        .replace(/```\s*$/g, '')
+        .replace(/^[\s\n]*\{/g, '{') // Loại bỏ text thừa trước dấu {
+        .trim();
+
+    let evaluation: any;
     try {
         evaluation = JSON.parse(evaluationText);
-    } catch (e) {
-        console.error("Evaluation Parse Error:", evaluationText);
-        throw new Error("Không thể phân tích kết quả từ AI.");
+    } catch (parseError) {
+        console.error("JSON Parse Failed. Raw text samples:", evaluationText.substring(0, 500));
+
+        // Fallback regex mạnh mẽ
+        const scoreMatch = evaluationText.match(/"totalScore"\s*:\s*([\d.]+)/i) || evaluationText.match(/"score"\s*:\s*([\d.]+)/i);
+        const summaryMatch = evaluationText.match(/"summary"\s*:\s*"((?:[^"\\]|\\.)*)"/s) || evaluationText.match(/"feedback"\s*:\s*"((?:[^"\\]|\\.)*)"/s);
+
+        if (scoreMatch) {
+            evaluation = {
+                totalScore: parseFloat(scoreMatch[1]),
+                summary: summaryMatch ? summaryMatch[1].replace(/\\"/g, '"') : "Dữ liệu trả về bị ngắt quãng, hệ thống đã trích xuất điểm số dự phòng.",
+                details: [],
+                skills: [
+                    { name: "Kỹ năng chuyên môn", level: 60 },
+                    { name: "Giải quyết vấn đề", level: 60 },
+                    { name: "Giao tiếp", level: 60 },
+                    { name: "Thái độ", level: 60 }
+                ],
+                softSkills: { 
+                    sentiment: "Trung lập", 
+                    attitude: "Chưa rõ", 
+                    evaluation: "Dữ liệu trả về bị cắt ngang, hệ thống đã dùng giá trị mặc định." 
+                }
+            };
+        } else {
+            return NextResponse.json({ 
+                error: "AI trả về định dạng không hợp lệ. Vui lòng thử lại.",
+                raw: evaluationText.substring(0, 300)
+            }, { status: 422 });
+        }
     }
 
-    // Update Supabase Session (Optional - compatibility with legacy AI interview)
+    // Validate cấu trúc cơ bản
+    if (!evaluation.totalScore || typeof evaluation.totalScore !== 'number') {
+        evaluation.totalScore = 5.0; // fallback an toàn
+    }
+
     try {
         if (session_id && !session_id.startsWith('temp-')) {
-            const { data: session } = await supabase.from('interview_sessions').select('id').eq('id', session_id).single();
-            if (session) {
-                await supabase.from('interview_sessions').update({
-                    overall_score: evaluation.totalScore,
-                    overall_feedback: evaluation.summary,
-                    status: 'completed'
-                }).eq('id', session_id);
+            const orgId = getOrgId();
+            
+            // Cập nhật session
+            const { error: sessErr } = await supabase.from('interview_sessions').update({
+                overall_score: evaluation.totalScore || evaluation.score / 10 || 0,
+                overall_feedback: evaluation.summary || evaluation.feedback,
+                status: 'completed'
+            }).eq('id', session_id);
 
-                const responseInserts = responses.map((r: any, i: number) => ({
-                    session_id,
-                    transcript: typeof r === 'string' ? r : r.answer,
-                    score: evaluation.details[i]?.score || 0,
-                    feedback: evaluation.details[i]?.feedback || ''
-                }));
-                await supabase.from('interview_responses').insert(responseInserts);
-            }
+            if (sessErr) console.warn("Sess Update Error:", sessErr);
+
+            // Lưu phản hồi chi tiết
+            const responseInserts = responses.map((r: any, i: number) => ({
+                session_id,
+                org_id: orgId || null,
+                transcript: typeof r === 'string' ? r : r.answer,
+                score: evaluation.details?.[i]?.score || 0,
+                feedback: evaluation.details?.[i]?.feedback || ''
+            }));
+            
+            const { error: respErr } = await supabase.from('interview_responses').insert(responseInserts);
+            if (respErr) console.warn("Resp Insert Error:", respErr);
         }
     } catch (dbError) {
-        console.warn("Skip DB update in evaluate API (Session might belong to Test Center):", dbError);
+        console.error("Critical DB Error in evaluate:", dbError);
+        // Không throw lỗi ở đây để ứng viên vẫn thấy được kết quả AI vừa trả về
     }
 
     return NextResponse.json(evaluation);

@@ -11,8 +11,8 @@ interface ChatListProps {
 }
 
 export default function ChatList({ conversations, selectedId, onSelect }: ChatListProps) {
-    const getSourceIcon = (source: string) => {
-        switch (source) {
+    const getPlatformIcon = (platform: string) => {
+        switch (platform) {
             case 'Career': return <Globe size={14} className="text-emerald-500" />;
             case 'Facebook': return <Facebook size={14} className="text-blue-500" />;
             case 'Zalo': return <MessageCircle size={14} className="text-sky-500" />;
@@ -40,24 +40,24 @@ export default function ChatList({ conversations, selectedId, onSelect }: ChatLi
                             
                             <div className="relative">
                                 <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center overflow-hidden border border-slate-200">
-                                    {convo.customer_avatar ? (
-                                        <img src={convo.customer_avatar} alt={convo.customer_name} className="w-full h-full object-cover" />
+                                    {convo.participant_avatar ? (
+                                        <img src={convo.participant_avatar} alt={convo.participant_name} className="w-full h-full object-cover" />
                                     ) : (
-                                        <span className="text-lg font-black text-slate-400">{convo.customer_name.charAt(0)}</span>
+                                        <span className="text-lg font-black text-slate-400">{convo.participant_name?.charAt(0) || '?'}</span>
                                     )}
                                 </div>
                                 <div className="absolute -right-1 -bottom-1 w-5 h-5 bg-white rounded-full flex items-center justify-center shadow-sm border border-slate-100">
-                                    {getSourceIcon(convo.source)}
+                                    {getPlatformIcon(convo.platform)}
                                 </div>
                             </div>
 
                             <div className="flex-1 min-w-0 space-y-1">
                                 <div className="flex justify-between items-center">
                                     <h4 className="text-sm font-black text-slate-900 truncate uppercase tracking-tight">
-                                        {convo.customer_name}
+                                        {convo.participant_name}
                                     </h4>
                                     <span className="text-[9px] font-bold text-slate-400 whitespace-nowrap">
-                                        {convo.last_message_at ? new Date(convo.last_message_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : ''}
+                                        {convo.updated_at ? new Date(convo.updated_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : ''}
                                     </span>
                                 </div>
                                 <p className="text-xs text-slate-500 font-bold truncate">

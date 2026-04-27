@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { Candidate, Evaluation, Profile, Interview, TestAttempt, TestTemplate, ActivityLog, ScorecardTemplate, OnboardingProcess, ProbationRecord, Application } from '@/lib/types';
 import { scheduleInterviewAction } from '@/app/actions/calendar';
-import { activityApi, profileApi, evaluationApi, candidateApi, interviewApi, testApi, scorecardApi, emailApi, ticketApi, hrisApi, companyApi, recruiterApi, applicationApi, offerApi, votingApi } from '@/lib/database';
+import { supabase, activityApi, profileApi, evaluationApi, candidateApi, interviewApi, testApi, scorecardApi, emailApi, ticketApi, hrisApi, companyApi, recruiterApi, applicationApi, offerApi, votingApi, sourcesApi, projectApi } from '@/lib/database';
 import { addCandidateNoteAction } from '@/app/actions/notes';
 import { processCandidateRanking, sendCandidateEmail } from '@/app/actions/email';
 import { approveOfferAction, rejectOfferAction } from '@/app/actions/offer';
@@ -19,6 +19,7 @@ import VotingSystem from './VotingSystem';
 import OfferLetterPreview from '../offers/OfferLetterPreview';
 import SendTestModal from './SendTestModal';
 import OnboardingTab from './OnboardingTab';
+import ProbationTab from './ProbationTab';
 import { DocumentEditorModal } from '../documents/DocumentEditorModal';
 
 const DOCUMENT_TEMPLATES = {
@@ -118,11 +119,18 @@ interface CandidateDetailModalProps {
 }
 
 export default function CandidateDetailModal({ candidate, onClose, isOpen }: CandidateDetailModalProps) {
-    const [activeTab, setActiveTab] = useState<'info' | 'applications' | 'resume' | 'interview' | 'test' | 'notes' | 'emails' | 'onboarding' | 'documents'>('info');
+    const [activeTab, setActiveTab] = useState<'info' | 'applications' | 'resume' | 'interview' | 'test' | 'notes' | 'emails' | 'onboarding' | 'probation' | 'documents'>('info');
     const [isScheduling, setIsScheduling] = useState(false);
     const [logs, setLogs] = useState<any[]>([]);
     const [newNote, setNewNote] = useState('');
     const [isSavingNote, setIsSavingNote] = useState(false);
+    
+    // Suggestion / Mention State
+    const [showMentionList, setShowMentionList] = useState(false);
+    const [mentionQuery, setMentionQuery] = useState('');
+    const [mentionPosition, setMentionPosition] = useState({ top: 0, left: 0 });
+    const [mentionUsers, setMentionUsers] = useState<Profile[]>([]);
+    const [allProfiles, setAllProfiles] = useState<Profile[]>([]);
     
     // Test Center states
     const [attempts, setAttempts] = useState<TestAttempt[]>([]);
@@ -142,6 +150,10 @@ export default function CandidateDetailModal({ candidate, onClose, isOpen }: Can
     const [selectedApplicationId, setSelectedApplicationId] = useState<string | null>(null);
     const [emailLogs, setEmailLogs] = useState<any[]>([]);
     const [isSendingEmail, setIsSendingEmail] = useState(false);
+    const [allTickets, setAllTickets] = useState<Ticket[]>([]); // NEW
+    const [allSources, setAllSources] = useState<any[]>([]); // NEW
+    const [allProjects, setAllProjects] = useState<Project[]>([]); // NEW
+    const [uniqueDepartments, setUniqueDepartments] = useState<string[]>([]); // NEW
     
     // Editing states
     const [isEditing, setIsEditing] = useState(false);
@@ -183,6 +195,9 @@ export default function CandidateDetailModal({ candidate, onClose, isOpen }: Can
         loadEmailLogs();
         loadPendingOffer();
         loadCandidateDocs();
+        loadAllTickets(); // NEW
+        loadAllSources(); // NEW
+        loadAllProjects(); // NEW
         if (candidate.is_talent_pool !== undefined) {
             setIsTalentPool(candidate.is_talent_pool);
         }
@@ -320,6 +335,40 @@ export default function CandidateDetailModal({ candidate, onClose, isOpen }: Can
         }
     };
 
+    const loadAllTickets = async () => {
+        try {
+            const data = await ticketApi.getAll();
+            setAllTickets(data || []);
+            
+            // Trích xuất phòng ban duy nhất từ Tickets + Projects + Hardcoded list
+            const ticketDepts = (data || []).map(t => t.department).filter(Boolean);
+            const standardDepts = ['Human Resources', 'Phòng Kỹ thuật', 'Phòng Tuyển dụng', 'Phòng Kinh doanh', 'Phòng Marketing', 'Phòng Kế toán', 'Phòng Hành chính'];
+            
+            const depts = Array.from(new Set([...ticketDepts, ...standardDepts])) as string[];
+            setUniqueDepartments(depts.sort());
+        } catch (error) {
+            console.error("Failed to load tickets");
+        }
+    };
+
+    const loadAllSources = async () => {
+        try {
+            const data = await sourcesApi.getAll();
+            setAllSources(data || []);
+        } catch (error) {
+            console.error("Failed to load sources");
+        }
+    };
+
+    const loadAllProjects = async () => {
+        try {
+            const data = await projectApi.getAll();
+            setAllProjects(data || []);
+        } catch (error) {
+            console.error("Failed to load projects");
+        }
+    };
+
     const loadEmailLogs = async () => {
         try {
             const data = await emailApi.getLogsByCandidate(candidate.id);
@@ -361,10 +410,46 @@ export default function CandidateDetailModal({ candidate, onClose, isOpen }: Can
             const data = await profileApi.getAll();
             setUsers(data || []);
             // Filter managers for interviews
-            setInterviewers((data || []).filter((u: Profile) => u.role === 'Manager' || u.role === 'Admin'));
+            const users = data || [];
+            setAllProfiles(users);
+            setInterviewers(users.filter((u: Profile) => u.role === 'Manager' || u.role === 'Admin'));
         } catch (error) {
             console.error("Failed to load users for tagging");
         }
+    };
+
+    const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+        const value = e.target.value;
+        const cursorPosition = e.target.selectionStart;
+        setNewNote(value);
+
+        const lastAtChar = value.lastIndexOf('@', cursorPosition - 1);
+        if (lastAtChar !== -1) {
+            const query = value.substring(lastAtChar + 1, cursorPosition);
+            if (!query.includes(' ')) {
+                setMentionQuery(query);
+                setShowMentionList(true);
+                // Simple positioning
+                setMentionPosition({ top: -180, left: 20 }); 
+                
+                const filtered = allProfiles.filter(u => 
+                    (u.full_name?.toLowerCase().includes(query.toLowerCase()) || 
+                     u.username?.toLowerCase().includes(query.toLowerCase()))
+                );
+                setMentionUsers(filtered);
+                return;
+            }
+        }
+        setShowMentionList(false);
+    };
+
+    const insertMention = (user: Profile) => {
+        const lastAtChar = newNote.lastIndexOf('@');
+        const before = newNote.substring(0, lastAtChar);
+        const after = newNote.substring(lastAtChar + mentionQuery.length + 1);
+        const mentionText = `@${user.username || user.full_name?.replace(/\s/g, '_').toLowerCase()} `;
+        setNewNote(before + mentionText + after);
+        setShowMentionList(false);
     };
 
     const handleSaveNote = async () => {
@@ -470,15 +555,41 @@ export default function CandidateDetailModal({ candidate, onClose, isOpen }: Can
     const handleSave = async () => {
         setIsSaving(true);
         try {
-            const updated = await candidateApi.update(candidate.id, editForm);
+            // 1. Update Candidate Info
+            const { _temp_app_stage, _temp_app_ticket, ...candidateUpdate } = editForm as any;
+            const updated = await candidateApi.update(candidate.id, candidateUpdate);
             if (updated) {
-                toast.success("Cập nhật hồ sơ thành công!");
-                setIsEditing(false);
-                // Refresh data if needed, but local state management is handled by parent usually
-                // In this case, we rely on the candidate prop being refreshed or local state
                 Object.assign(candidate, updated); 
             }
+
+            // 2. Update Application Info (Stage and Ticket)
+            if (selectedApplicationId && (_temp_app_stage || _temp_app_ticket)) {
+                const appUpdate: any = {};
+                // If it's a UUID, it's stage_id, else it's status string
+                if (_temp_app_stage) {
+                    if (_temp_app_stage.length > 20) {
+                        appUpdate.stage_id = _temp_app_stage;
+                    } else {
+                        appUpdate.status = _temp_app_stage;
+                    }
+                }
+                if (_temp_app_ticket) {
+                    appUpdate.ticket_id = _temp_app_ticket;
+                }
+
+                const updatedApp = await applicationApi.update(selectedApplicationId, appUpdate);
+                if (updatedApp) {
+                    // Update local state
+                    setApplications(applications.map(a => a.id === selectedApplicationId ? { ...a, ...updatedApp } : a));
+                    toast.success("Đã cập nhật trạng thái đơn ứng tuyển!");
+                }
+            }
+
+            toast.success("Cập nhật hồ sơ thành công!");
+            setIsEditing(false);
+            loadLogs(); // Refresh timeline
         } catch (error) {
+            console.error("Save Error:", error);
             toast.error("Lỗi khi cập nhật hồ sơ");
         } finally {
             setIsSaving(false);
@@ -618,6 +729,7 @@ ${candidate.ai_summary || 'Chưa có dữ liệu phân tích'}
         { id: 'applications', name: 'Đơn ứng tuyển', icon: Layout },
         { id: 'resume', name: 'Hồ sơ tuyển dụng', icon: Briefcase },
         { id: 'interview', name: 'Lịch hẹn & Đánh giá', icon: Calendar },
+        { id: 'probation', name: 'Thử việc', icon: UserCheck },
         { id: 'test', name: 'Test Center', icon: BrainCircuit },
         { id: 'notes', name: 'Ghi chú', icon: Clock },
         { id: 'emails', name: 'Liên lạc', icon: Mail },
@@ -664,12 +776,12 @@ ${candidate.ai_summary || 'Chưa có dữ liệu phân tích'}
                 </div>
 
                 {/* Tabs Navigation */}
-                <div className="bg-slate-50 px-8 py-3 flex gap-2 border-b border-slate-100">
+                <div className="bg-slate-50 px-8 py-3 flex gap-2 border-b border-slate-100 overflow-x-auto whitespace-nowrap custom-scrollbar">
                     {tabs.map((tab) => (
                         <button
                             key={tab.id}
                             onClick={() => setActiveTab(tab.id as any)}
-                            className={`flex items-center gap-2 px-6 py-3 rounded-2xl text-xs font-black transition-all uppercase tracking-widest ${
+                            className={`flex items-center gap-2 px-4 py-3 rounded-2xl text-xs font-black transition-all uppercase tracking-widest ${
                                 activeTab === tab.id 
                                 ? 'bg-white text-blue-600 shadow-xl shadow-blue-500/10' 
                                 : 'text-slate-400 hover:text-slate-600 hover:bg-slate-100'
@@ -683,166 +795,385 @@ ${candidate.ai_summary || 'Chưa có dữ liệu phân tích'}
 
                 {/* Content Area */}
                 <div className="flex-1 overflow-y-auto p-10 custom-scrollbar bg-white">
-
-                    {activeTab === 'info' && (
-                        <div className="space-y-10 animate-in slide-in-from-bottom-4 duration-500">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                                <div className="space-y-6">
-                                    <h3 className="text-[10px] font-black text-emerald-500 uppercase tracking-[0.2em] flex items-center gap-3">
-                                        <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                                        Thông tin cá nhân
-                                    </h3>
-                                    
-                                    {/* Team Voting Section */}
-                                    <div className="mb-8">
-                                        <VotingSystem candidateId={candidate.id} currentUser={candidate} /> 
-                                    </div>
-
-                                    {/* Offer Approval Banner */}
-                                    {pendingOffer && (
-                                        <div className={`mb-6 p-6 rounded-[2rem] border animate-in slide-in-from-top-4 duration-500 ${
-                                            pendingOffer.status === 'Pending Approval' ? 'bg-amber-50 border-amber-100' :
-                                            pendingOffer.status === 'Approved' ? 'bg-emerald-50 border-emerald-100' : 'bg-rose-50 border-rose-100'
-                                        }`}>
-                                            <div className="flex items-center justify-between gap-4">
-                                                <div className="flex items-center gap-4">
-                                                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-lg ${
-                                                        pendingOffer.status === 'Pending Approval' ? 'bg-amber-500' :
-                                                        pendingOffer.status === 'Approved' ? 'bg-emerald-500' : 'bg-rose-500'
-                                                    }`}>
-                                                        {pendingOffer.status === 'Pending Approval' ? <Clock size={24} /> : 
-                                                         pendingOffer.status === 'Approved' ? <CheckCircle2 size={24} /> : <X size={24} />}
+                    {activeTab === 'info' && (() => {
+                        const selectedApp = applications.find(app => app.id === selectedApplicationId);
+                        return (
+                            <div className="space-y-12 animate-in slide-in-from-bottom-4 duration-500">
+                                {/* Fig 2: Thông tin cá nhân & Học vấn */}
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+                                    <div className="space-y-6">
+                                        <h3 className="text-[10px] font-black text-emerald-500 uppercase tracking-[0.2em] flex items-center gap-3">
+                                            <div className="w-2 h-10 bg-emerald-500 rounded-full"></div>
+                                            THÔNG TIN CÁ NHÂN
+                                        </h3>
+                                        
+                                        {/* Offer Approval Banner */}
+                                        {pendingOffer && (
+                                            <div className={`p-6 rounded-[2rem] border animate-in slide-in-from-top-4 duration-500 ${
+                                                pendingOffer.status === 'Pending Approval' ? 'bg-amber-50 border-amber-100' :
+                                                pendingOffer.status === 'Approved' ? 'bg-emerald-50 border-emerald-100' : 'bg-rose-50 border-rose-100'
+                                            }`}>
+                                                <div className="flex items-center justify-between gap-4">
+                                                    <div className="flex items-center gap-4">
+                                                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-lg ${
+                                                            pendingOffer.status === 'Pending Approval' ? 'bg-amber-500' :
+                                                            pendingOffer.status === 'Approved' ? 'bg-emerald-500' : 'bg-rose-500'
+                                                        }`}>
+                                                            {pendingOffer.status === 'Pending Approval' ? <Clock size={24} /> : 
+                                                             pendingOffer.status === 'Approved' ? <CheckCircle2 size={24} /> : <X size={24} />}
+                                                        </div>
+                                                        <div>
+                                                            <h4 className="text-sm font-black text-slate-800 uppercase tracking-tight">
+                                                                TRẠNG THÁI OFFER: {pendingOffer.status === 'Pending Approval' ? 'CHỜ PHÊ DUYỆT' : 
+                                                                                pendingOffer.status === 'Approved' ? 'ĐÃ PHÊ DUYỆT' : 'BỊ TỪ CHỐI'}
+                                                            </h4>
+                                                            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-0.5">
+                                                                Lương gross: {pendingOffer.basic_salary?.toLocaleString()} VNĐ • Ngày nhận việc: {new Date(pendingOffer.onboarding_date).toLocaleDateString('vi-VN')}
+                                                            </p>
+                                                        </div>
                                                     </div>
-                                                    <div>
-                                                        <h4 className="text-sm font-black text-slate-800 uppercase tracking-tight">
-                                                            TRẠNG THÁI OFFER: {pendingOffer.status === 'Pending Approval' ? 'CHỜ PHÊ DUYỆT' : 
-                                                                            pendingOffer.status === 'Approved' ? 'ĐÃ PHÊ DUYỆT' : 'BỊ TỪ CHỐI'}
-                                                        </h4>
-                                                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-0.5">
-                                                            Lương gross: {pendingOffer.basic_salary?.toLocaleString()} VNĐ • Ngày nhận việc: {new Date(pendingOffer.onboarding_date).toLocaleDateString('vi-VN')}
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                                
-                                                {pendingOffer.status === 'Pending Approval' && (
-                                                    <div className="flex flex-col gap-2">
-                                                        <div className="flex gap-2">
+                                                    
+                                                    {pendingOffer.status === 'Pending Approval' && (
+                                                        <div className="flex flex-col gap-2">
+                                                            <div className="flex gap-2">
+                                                                <button 
+                                                                    onClick={() => setShowOfferPreview(true)}
+                                                                    className="px-4 py-2 bg-white border border-slate-200 text-slate-600 rounded-xl text-[10px] font-black uppercase hover:bg-slate-50 transition-all flex items-center gap-2"
+                                                                >
+                                                                    <Eye size={14} /> Xem dự thảo
+                                                                </button>
+                                                                <input 
+                                                                    placeholder="Nhập nhận xét / lý do..."
+                                                                    className="px-4 py-2 bg-white border border-amber-200 rounded-xl text-xs font-bold w-48 outline-none focus:ring-2 focus:ring-amber-500/10"
+                                                                    value={approvalNotes}
+                                                                    onChange={(e) => setApprovalNotes(e.target.value)}
+                                                                />
+                                                            </div>
+                                                            <div className="flex gap-2 justify-end">
+                                                                <button onClick={handleApproveOffer} className="px-4 py-2 bg-emerald-500 text-white rounded-xl text-[10px] font-black uppercase hover:bg-emerald-600 transition-all shadow-lg shadow-emerald-200">Phê duyệt</button>
+                                                                <button onClick={handleRejectOffer} className="px-4 py-2 bg-rose-500 text-white rounded-xl text-[10px] font-black uppercase hover:bg-rose-600 transition-all shadow-lg shadow-rose-200">Từ chối</button>
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                    
+                                                    {pendingOffer.status !== 'Pending Approval' && (
+                                                        <div className="flex items-center gap-3">
                                                             <button 
                                                                 onClick={() => setShowOfferPreview(true)}
-                                                                className="px-4 py-2 bg-white border border-slate-200 text-slate-600 rounded-xl text-[10px] font-black uppercase hover:bg-slate-50 transition-all flex items-center gap-2"
+                                                                className="px-6 py-3 bg-white border border-slate-200 text-slate-900 rounded-2xl text-[10px] font-black uppercase hover:shadow-lg transition-all flex items-center gap-2"
                                                             >
-                                                                <Eye size={14} /> Xem dự thảo
+                                                                <FileText size={16} className="text-blue-500" /> Xem thư mời
                                                             </button>
-                                                            <input 
-                                                                placeholder="Nhập nhận xét / lý do..."
-                                                                className="px-4 py-2 bg-white border border-amber-200 rounded-xl text-xs font-bold w-48 outline-none focus:ring-2 focus:ring-amber-500/10"
-                                                                value={approvalNotes}
-                                                                onChange={(e) => setApprovalNotes(e.target.value)}
-                                                            />
+                                                            {pendingOffer.approval_notes && (
+                                                                <div className="max-w-xs text-right">
+                                                                    <p className="text-[10px] font-black text-slate-400 uppercase mb-1">Ghi chú từ Manager:</p>
+                                                                    <p className="text-xs font-bold text-slate-600 italic">"{pendingOffer.approval_notes}"</p>
+                                                                </div>
+                                                            )}
                                                         </div>
-                                                        <div className="flex gap-2 justify-end">
-                                                            <button onClick={handleApproveOffer} className="px-4 py-2 bg-emerald-500 text-white rounded-xl text-[10px] font-black uppercase hover:bg-emerald-600 transition-all shadow-lg shadow-emerald-200">Phê duyệt</button>
-                                                            <button onClick={handleRejectOffer} className="px-4 py-2 bg-rose-500 text-white rounded-xl text-[10px] font-black uppercase hover:bg-rose-600 transition-all shadow-lg shadow-rose-200">Từ chối</button>
-                                                        </div>
-                                                    </div>
-                                                )}
-                                                
-                                                {pendingOffer.status !== 'Pending Approval' && (
-                                                    <div className="flex items-center gap-3">
-                                                        <button 
-                                                            onClick={() => setShowOfferPreview(true)}
-                                                            className="px-6 py-3 bg-white border border-slate-200 text-slate-900 rounded-2xl text-[10px] font-black uppercase hover:shadow-lg transition-all flex items-center gap-2"
+                                                    )}
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {/* Team Voting Section */}
+                                        <div className="mb-2">
+                                            <VotingSystem candidateId={candidate.id} currentUser={candidate} /> 
+                                        </div>
+
+                                        <div className="grid grid-cols-1 gap-4">
+                                            <InfoField 
+                                                label="Họ và tên ứng viên" 
+                                                value={isEditing ? editForm.name : candidate.name} 
+                                                isEditing={isEditing}
+                                                onChange={(val) => setEditForm({...editForm, name: val})}
+                                            />
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div className="flex flex-col gap-1">
+                                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Giới tính</label>
+                                                    {isEditing ? (
+                                                        <select 
+                                                            value={editForm.gender || ''}
+                                                            onChange={(e) => setEditForm({...editForm, gender: e.target.value})}
+                                                            className="bg-white border-2 border-emerald-500 rounded-2xl px-5 py-4 text-sm font-bold text-slate-700 outline-none"
                                                         >
-                                                            <FileText size={16} className="text-blue-500" /> Xem thư mời
-                                                        </button>
-                                                        {pendingOffer.approval_notes && (
-                                                            <div className="max-w-xs text-right">
-                                                                <p className="text-[10px] font-black text-slate-400 uppercase mb-1">Ghi chú từ Manager:</p>
-                                                                <p className="text-xs font-bold text-slate-600 italic">"{pendingOffer.approval_notes}"</p>
-                                                            </div>
-                                                        )}
+                                                            <option value="">Chọn giới tính...</option>
+                                                            <option value="Nam">Nam</option>
+                                                            <option value="Nữ">Nữ</option>
+                                                            <option value="Khác">Khác</option>
+                                                        </select>
+                                                    ) : (
+                                                        <div className="bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-sm font-bold text-slate-700">
+                                                            {candidate.gender || 'Chưa cập nhật'}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                <InfoField 
+                                                    label="Năm sinh" 
+                                                    value={isEditing ? editForm.birth_year : (candidate.birth_year || '---')} 
+                                                    isEditing={isEditing}
+                                                    type="number"
+                                                    onChange={(val) => setEditForm({...editForm, birth_year: parseInt(val)})}
+                                                />
+                                            </div>
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <InfoField 
+                                                    label="Số điện thoại" 
+                                                    value={isEditing ? editForm.phone : candidate.phone} 
+                                                    isEditing={isEditing}
+                                                    onChange={(val) => setEditForm({...editForm, phone: val})}
+                                                />
+                                                <InfoField 
+                                                    label="Email liên hệ" 
+                                                    value={isEditing ? editForm.email : candidate.email} 
+                                                    isEditing={isEditing}
+                                                    onChange={(val) => setEditForm({...editForm, email: val})}
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-6">
+                                        <h3 className="text-[10px] font-black text-blue-500 uppercase tracking-[0.2em] flex items-center gap-3">
+                                            <div className="w-2 h-10 bg-blue-500 rounded-full"></div>
+                                            HỌC VẤN & CHUYÊN MÔN
+                                        </h3>
+                                        <div className="grid grid-cols-1 gap-4">
+                                            <InfoField 
+                                                label="Tên trường" 
+                                                value={isEditing ? editForm.school : (candidate.school || '---')} 
+                                                isEditing={isEditing}
+                                                onChange={(val) => setEditForm({...editForm, school: val})}
+                                            />
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <InfoField 
+                                                    label="Trình độ học vấn" 
+                                                    value={isEditing ? editForm.education_level : (candidate.education_level || '---')} 
+                                                    isEditing={isEditing}
+                                                    onChange={(val) => setEditForm({...editForm, education_level: val})}
+                                                />
+                                                <InfoField 
+                                                    label="Chuyên ngành" 
+                                                    value={isEditing ? editForm.major : (candidate.major || '---')} 
+                                                    isEditing={isEditing}
+                                                    onChange={(val) => setEditForm({...editForm, major: val})}
+                                                />
+                                            </div>
+                                            <div className="space-y-1">
+                                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Kinh nghiệm làm việc</label>
+                                                {isEditing ? (
+                                                    <textarea 
+                                                        value={editForm.experience || ''}
+                                                        onChange={(e) => setEditForm({...editForm, experience: e.target.value})}
+                                                        className="w-full bg-white border-2 border-emerald-500 rounded-2xl p-4 text-sm font-bold text-slate-600 leading-relaxed min-h-[120px] outline-none"
+                                                    />
+                                                ) : (
+                                                    <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 text-sm font-bold text-slate-600 leading-relaxed min-h-[100px]">
+                                                        {candidate.experience || 'Chưa cung cấp tóm tắt kinh nghiệm.'}
                                                     </div>
                                                 )}
                                             </div>
                                         </div>
-                                    )}
-
-                                    <div className="grid grid-cols-1 gap-4">
-                                        <InfoField 
-                                            label="Họ và tên" 
-                                            value={isEditing ? editForm.name : candidate.name} 
-                                            isEditing={isEditing}
-                                            onChange={(val) => setEditForm({...editForm, name: val})}
-                                        />
-                                        <div className="grid grid-cols-2 gap-4">
-                                            <InfoField 
-                                                label="Email" 
-                                                value={isEditing ? editForm.email : candidate.email} 
-                                                isEditing={isEditing}
-                                                onChange={(val) => setEditForm({...editForm, email: val})}
-                                            />
-                                            <InfoField 
-                                                label="Số điện thoại" 
-                                                value={isEditing ? editForm.phone : candidate.phone} 
-                                                isEditing={isEditing}
-                                                onChange={(val) => setEditForm({...editForm, phone: val})}
-                                            />
-                                        </div>
-                                        <div className="grid grid-cols-2 gap-4">
-                                            <InfoField label="Giới tính" value="Chưa cập nhật" />
-                                            <InfoField 
-                                                label="Năm sinh" 
-                                                value={isEditing ? editForm.birth_year : candidate.birth_year} 
-                                                isEditing={isEditing}
-                                                type="number"
-                                                onChange={(val) => setEditForm({...editForm, birth_year: parseInt(val)})}
-                                            />
-                                        </div>
                                     </div>
                                 </div>
-                                <div className="space-y-6">
-                                    <h3 className="text-[10px] font-black text-blue-500 uppercase tracking-[0.2em] flex items-center gap-3">
-                                        <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                                        Học vấn & Chuyên môn
+
+                                {/* Fig 3: Vị trí & Trạng thái */}
+                                <div className="space-y-8 pt-10 border-t border-slate-100">
+                                    <h3 className="text-[10px] font-black text-amber-500 uppercase tracking-[0.2em] flex items-center gap-3">
+                                        <div className="w-2 h-10 bg-amber-500 rounded-full"></div>
+                                        VỊ TRÍ & TRẠNG THÁI
                                     </h3>
-                                    <div className="grid grid-cols-1 gap-4">
-                                         <InfoField 
-                                            label="Vị trí hiện tại" 
-                                            value={isEditing ? editForm.position : (candidate.position?.includes(':') ? candidate.position.split(':').pop() : candidate.position)} 
-                                            isEditing={isEditing}
-                                            onChange={(val) => setEditForm({...editForm, position: val})}
-                                         />
-                                        <InfoField 
-                                            label="Trường học" 
-                                            value={isEditing ? editForm.school : (candidate.school || '---')} 
-                                            isEditing={isEditing}
-                                            onChange={(val) => setEditForm({...editForm, school: val})}
-                                        />
-                                        <InfoField 
-                                            label="Chuyên ngành" 
-                                            value={isEditing ? editForm.major : (candidate.major || '---')} 
-                                            isEditing={isEditing}
-                                            onChange={(val) => setEditForm({...editForm, major: val})}
-                                        />
-                                        <div className="space-y-1">
-                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Kinh nghiệm</label>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                        <div className="flex flex-col gap-1">
+                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Phòng ban</label>
                                             {isEditing ? (
-                                                <textarea 
-                                                    value={editForm.experience || ''}
-                                                    onChange={(e) => setEditForm({...editForm, experience: e.target.value})}
-                                                    className="w-full bg-white border-2 border-emerald-500 rounded-2xl p-4 text-sm font-bold text-slate-600 leading-relaxed min-h-[120px] focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all"
-                                                />
+                                                <select 
+                                                    value={editForm.department || ''}
+                                                    onChange={(e) => setEditForm({...editForm, department: e.target.value})}
+                                                    className="bg-white border-2 border-emerald-500 rounded-2xl px-5 py-4 text-sm font-bold text-slate-700 outline-none"
+                                                >
+                                                    <option value="">Chọn phòng ban...</option>
+                                                    {uniqueDepartments.map(dept => (
+                                                        <option key={dept} value={dept}>{dept}</option>
+                                                    ))}
+                                                    <option value="Khác">Khác...</option>
+                                                </select>
                                             ) : (
-                                                <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 text-sm font-bold text-slate-600 leading-relaxed min-h-[100px]">
-                                                    {candidate.experience || 'Chưa cung cấp tóm tắt kinh nghiệm.'}
+                                                <div className="bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-sm font-bold text-slate-700">
+                                                    {candidate.department || '---'}
                                                 </div>
                                             )}
+                                        </div>
+
+                                        <div className="flex flex-col gap-1">
+                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Vị trí ứng tuyển</label>
+                                            {isEditing ? (
+                                                <select 
+                                                    value={editForm.position || ''}
+                                                    onChange={(e) => setEditForm({...editForm, position: e.target.value})}
+                                                    className="bg-white border-2 border-emerald-500 rounded-2xl px-5 py-4 text-sm font-bold text-slate-700 outline-none"
+                                                >
+                                                    <option value="">Chọn vị trí...</option>
+                                                    {(() => {
+                                                        const ticketPositions = allTickets.map(t => t.position).filter(Boolean);
+                                                        const standardPositions = [
+                                                            'Frontend Developer', 'Backend Developer', 'Fullstack Developer', 
+                                                            'Mobile Developer', 'UI/UX Designer', 'Product Manager', 
+                                                            'QA/QC Engineer', 'DevOps Engineer', 'HR Manager', 
+                                                            'HR Executive', 'Recruiter', 'Accountant', 'Sales Executive'
+                                                        ];
+                                                        return Array.from(new Set([...ticketPositions, ...standardPositions])).sort().map(pos => (
+                                                            <option key={pos} value={pos}>{pos}</option>
+                                                        ));
+                                                    })()}
+                                                </select>
+                                            ) : (
+                                                <div className="bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-sm font-bold text-slate-700">
+                                                    {candidate.position || '---'}
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <div className="flex flex-col gap-1">
+                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Nhân viên tuyển dụng</label>
+                                            {isEditing ? (
+                                                <select 
+                                                    value={editForm.recruiter || ''}
+                                                    onChange={(e) => setEditForm({...editForm, recruiter: e.target.value})}
+                                                    className="bg-white border-2 border-emerald-500 rounded-2xl px-5 py-4 text-sm font-bold text-slate-700 outline-none"
+                                                >
+                                                    <option value="">Chọn nhân viên...</option>
+                                                    {recruiters.map(r => (
+                                                        <option key={r.id} value={r.name}>{r.name}</option>
+                                                    ))}
+                                                </select>
+                                            ) : (
+                                                <div className="bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-sm font-bold text-slate-700">
+                                                    {candidate.recruiter || '---'}
+                                                </div>
+                                            )}
+                                        </div>
+                                        
+                                        <div className="flex flex-col gap-1">
+                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Nguồn ứng viên</label>
+                                            {isEditing ? (
+                                                <select 
+                                                    value={editForm.source || ''}
+                                                    onChange={(e) => setEditForm({...editForm, source: e.target.value})}
+                                                    className="bg-white border-2 border-emerald-500 rounded-2xl px-5 py-4 text-sm font-bold text-slate-700 outline-none"
+                                                >
+                                                    <option value="">Chọn nguồn...</option>
+                                                    {allSources.map(s => (
+                                                        <option key={s.id} value={s.name}>{s.name}</option>
+                                                    ))}
+                                                </select>
+                                            ) : (
+                                                <div className="bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-sm font-bold text-slate-700">
+                                                    {candidate.source || (selectedApp?.source) || '---'}
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <div className="flex flex-col gap-1">
+                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Trạng thái (Quy trình)</label>
+                                            {isEditing ? (
+                                                <select 
+                                                    value={selectedApp?.stage_id || selectedApp?.status || ''}
+                                                    onChange={(e) => {
+                                                        if (!selectedApp) return;
+                                                        setEditForm({...editForm, _temp_app_stage: e.target.value} as any);
+                                                    }}
+                                                    className="bg-white border-2 border-emerald-500 rounded-2xl px-5 py-4 text-sm font-bold text-slate-700 outline-none"
+                                                >
+                                                    <option value="">Chọn trạng thái...</option>
+                                                    <option value="Applied">Ứng tuyển (Applied)</option>
+                                                    <option value="Screening">Sơ vấn (Screening)</option>
+                                                    <option value="Interview">Phỏng vấn (Interview)</option>
+                                                    <option value="Offer">Offer</option>
+                                                    <option value="Hired">Đã nhận việc (Hired)</option>
+                                                    <option value="Rejected">Từ chối (Rejected)</option>
+                                                </select>
+                                            ) : (
+                                                <div className="bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-sm font-black text-blue-600 uppercase">
+                                                    {selectedApp?.stage?.name || selectedApp?.status || '---'}
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <div className="flex flex-col gap-1">
+                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Tình trạng liên hệ</label>
+                                            {isEditing ? (
+                                                <select 
+                                                    value={editForm.contact_status || ''}
+                                                    onChange={(e) => setEditForm({...editForm, contact_status: e.target.value})}
+                                                    className="bg-white border-2 border-emerald-500 rounded-2xl px-5 py-4 text-sm font-bold text-slate-700 outline-none"
+                                                >
+                                                    <option value="">Chọn tình trạng...</option>
+                                                    <option value="Mới tiếp nhận">Mới tiếp nhận</option>
+                                                    <option value="Đã liên lạc">Đã liên lạc</option>
+                                                    <option value="Đang trao đổi">Đang trao đổi</option>
+                                                    <option value="Không bắt máy">Không bắt máy</option>
+                                                    <option value="Đã kết thúc">Đã kết thúc</option>
+                                                </select>
+                                            ) : (
+                                                <div className="bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-sm font-bold text-slate-700">
+                                                    {candidate.contact_status || '---'}
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <div className="flex flex-col gap-1">
+                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Thuộc yêu cầu (Ticket)</label>
+                                            {isEditing ? (
+                                                <select 
+                                                    value={selectedApp?.ticket_id || ''}
+                                                    onChange={(e) => {
+                                                        if (!selectedApp) return;
+                                                        setEditForm({...editForm, _temp_app_ticket: e.target.value} as any);
+                                                    }}
+                                                    className="bg-white border-2 border-emerald-500 rounded-2xl px-5 py-4 text-sm font-bold text-slate-700 outline-none"
+                                                >
+                                                    <option value="">Chọn Ticket...</option>
+                                                    {allTickets.map(t => (
+                                                        <option key={t.id} value={t.id}>[{t.id.slice(0,8)}] {t.position}</option>
+                                                    ))}
+                                                </select>
+                                            ) : (
+                                                <div className="bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-sm font-bold text-slate-700">
+                                                    {selectedApp?.ticket_id ? (allTickets.find(t => t.id === selectedApp.ticket_id)?.position || `Ticket #${selectedApp.ticket_id.slice(0,8)}`) : '---'}
+                                                </div>
+                                            )}
+                                        </div>
+                                        <div className="flex flex-col gap-1">
+                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Vị trí tuyển dụng (Job)</label>
+                                            <div className="bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-sm font-bold text-slate-700">
+                                                {selectedApp?.project?.name || '---'}
+                                            </div>
+                                        </div>
+                                        <InfoField 
+                                            label="Lương mong muốn (VNĐ)" 
+                                            value={isEditing ? editForm.salary_expectation : (candidate.salary_expectation || '---')} 
+                                            isEditing={isEditing}
+                                            onChange={(val) => setEditForm({...editForm, salary_expectation: val})}
+                                        />
+
+                                        <div className="flex flex-col gap-1">
+                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Ngày ứng tuyển</label>
+                                            <div className="bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-sm font-bold text-slate-700">
+                                                {selectedApp?.applied_at ? new Date(selectedApp.applied_at).toLocaleDateString('vi-VN') : '---'}
+                                            </div>
+                                        </div>
+                                        <div className="flex flex-col gap-1">
+                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Người tạo hồ sơ</label>
+                                            <div className="bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-sm font-bold text-slate-700">
+                                                {candidate.created_by ? (allProfiles.find(u => u.id === candidate.created_by)?.full_name || candidate.created_by) : 'Hệ thống'}
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    )}
+                        );
+                    })()}
 
                     {activeTab === 'applications' && (
                         <div className="space-y-8 animate-in slide-in-from-left-4 duration-500">
@@ -1234,13 +1565,36 @@ ${candidate.ai_summary || 'Chưa có dữ liệu phân tích'}
                                     </h3>
                                     <span className="text-[10px] font-bold text-slate-400">Gõ @ để nhắc tên người dùng</span>
                                 </div>
-                                <div className="relative">
+                                <div className="relative group">
                                     <textarea 
                                         value={newNote}
-                                        onChange={(e) => setNewNote(e.target.value)}
+                                        onChange={handleTextChange}
                                         placeholder="Nhập ghi chú quan trọng... Ví dụ: Cc @binh_hr xem hồ sơ này"
                                         className="w-full h-32 bg-slate-50 border border-slate-100 rounded-[2rem] p-6 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all"
                                     />
+                                    
+                                    {showMentionList && mentionUsers.length > 0 && (
+                                        <div className="absolute bottom-full left-6 mb-2 w-64 bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden z-50 animate-in slide-in-from-bottom-2 duration-200">
+                                            <div className="p-3 bg-slate-50 border-b border-slate-100 text-[9px] font-black uppercase text-slate-400 tracking-widest">Gợi ý người dùng</div>
+                                            <div className="max-h-48 overflow-y-auto">
+                                                {mentionUsers.map(user => (
+                                                    <button
+                                                        key={user.id}
+                                                        onClick={() => insertMention(user)}
+                                                        className="w-full flex items-center gap-3 p-3 hover:bg-emerald-50 transition-colors group"
+                                                    >
+                                                        <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-black text-xs uppercase group-hover:bg-emerald-500 group-hover:text-white transition-all">
+                                                            {user.full_name?.charAt(0) || user.username?.charAt(0)}
+                                                        </div>
+                                                        <div className="text-left">
+                                                            <p className="text-xs font-black text-slate-800">{user.full_name}</p>
+                                                            <p className="text-[9px] text-slate-400 font-bold">@{user.username}</p>
+                                                        </div>
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
                                     <button 
                                         onClick={handleSaveNote}
                                         disabled={isSavingNote || !newNote.trim()}
@@ -1322,6 +1676,10 @@ ${candidate.ai_summary || 'Chưa có dữ liệu phân tích'}
                     )}
                     {activeTab === 'onboarding' && <OnboardingTab candidate={candidate} />}
                     
+                    {activeTab === 'probation' && (
+                        <ProbationTab candidate={candidate} />
+                    )}
+
                     {activeTab === 'documents' && (
                         <div className="space-y-8 animate-in slide-in-from-right-4 duration-500">
                              <div className="bg-gradient-to-r from-emerald-600 to-teal-700 p-10 rounded-[2.5rem] shadow-xl text-white flex justify-between items-center overflow-hidden relative">

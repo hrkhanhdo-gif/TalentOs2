@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Ticket } from '@/lib/types';
 import { careersApi, newsApi } from '@/lib/database';
 import JobCard from '@/components/careers/JobCard';
+import ApplicationLookupModal from '@/components/careers/ApplicationLookupModal';
 import { 
     Search, 
     Filter, 
@@ -11,7 +12,8 @@ import {
     Sparkles, 
     Globe, 
     Award, 
-    Heart 
+    Heart,
+    Search as SearchIcon
 } from 'lucide-react';
 
 export default function CareersPage() {
@@ -19,13 +21,31 @@ export default function CareersPage() {
     const [isLoading, setIsLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedDept, setSelectedDept] = useState('Tất cả');
-
+    const [isLookupOpen, setIsLookupOpen] = useState(false);
+    const [orgId, setOrgId] = useState<string>('');
     const [cultureNews, setCultureNews] = useState<any[]>([]);
 
     useEffect(() => {
-        loadJobs();
+        loadData();
         loadCulture();
     }, []);
+
+    async function loadData() {
+        try {
+            setIsLoading(true);
+            const data = await careersApi.getPublicJobs();
+            setJobs(data);
+            
+            // Lấy org_id từ công việc đầu tiên nếu có để phục vụ tra cứu
+            if (data.length > 0) {
+                setOrgId(data[0].org_id);
+            }
+        } catch (error) {
+            console.error("Lỗi khi tải tin tuyển dụng:", error);
+        } finally {
+            setIsLoading(false);
+        }
+    }
 
     async function loadCulture() {
         try {
@@ -33,18 +53,6 @@ export default function CareersPage() {
             setCultureNews(data || []);
         } catch (error) {
             console.error("Lỗi khi tải tin tức văn hóa:", error);
-        }
-    }
-
-    async function loadJobs() {
-        try {
-            setIsLoading(true);
-            const data = await careersApi.getPublicJobs();
-            setJobs(data);
-        } catch (error) {
-            console.error("Lỗi khi tải tin tuyển dụng:", error);
-        } finally {
-            setIsLoading(false);
         }
     }
 
@@ -65,14 +73,22 @@ export default function CareersPage() {
                     <div className="w-10 h-10 bg-emerald-500 text-white rounded-[1rem] flex items-center justify-center font-black shadow-lg shadow-emerald-500/20 rotate-3">T</div>
                     <span className="text-sm font-black text-slate-900 uppercase tracking-widest">TalentOS Careers</span>
                 </div>
-                <div className="flex gap-8">
+                <div className="flex gap-8 items-center">
                     <a href="#jobs" className="text-xs font-black text-slate-500 uppercase tracking-widest hover:text-emerald-500 transition-colors">Vị trí mở</a>
                     <a href="#culture" className="text-xs font-black text-slate-500 uppercase tracking-widest hover:text-emerald-500 transition-colors">Văn hóa</a>
-                    <a href="#benefits" className="text-xs font-black text-slate-500 uppercase tracking-widest hover:text-emerald-500 transition-colors">Phúc lợi</a>
+                    
+                    <button 
+                        onClick={() => setIsLookupOpen(true)}
+                        className="flex items-center gap-2 px-6 py-2.5 bg-white border border-slate-200 text-slate-700 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-50 transition-all shadow-sm"
+                    >
+                        <SearchIcon size={14} className="text-emerald-500" />
+                        Tra cứu hồ sơ
+                    </button>
+
+                    <button className="px-6 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-blue-600 transition-all shadow-xl shadow-slate-900/10">
+                        Ứng tuyển nhanh
+                    </button>
                 </div>
-                <button className="px-6 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-blue-600 transition-all shadow-xl shadow-slate-900/10">
-                    Ứng tuyển nhanh
-                </button>
             </nav>
 
             {/* Hero Section */}
@@ -228,6 +244,15 @@ export default function CareersPage() {
                 </div>
                 <p className="text-[10px] font-black text-white/30 uppercase tracking-[0.2em]">© 2026 TalentOS. Đã đăng ký bản quyền.</p>
             </footer>
+
+            {/* Lookup Modal */}
+            {isLookupOpen && (
+                <ApplicationLookupModal 
+                    isOpen={isLookupOpen} 
+                    onClose={() => setIsLookupOpen(false)}
+                    orgId={orgId}
+                />
+            )}
         </div>
     );
 }

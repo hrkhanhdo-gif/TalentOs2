@@ -1,10 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X, ChevronDown } from 'lucide-react';
+import { Menu, X, ChevronDown, User, LogOut } from 'lucide-react';
 import { Logo } from './Logo';
+import { createClientComponentClient } from '@supabase/auth-helpers-nextjs';
+import { UserMenu } from '@/components/candidate/UserMenu';
 
 const navLinks = [
     { label: 'Trang chủ', href: '/' },
@@ -17,7 +19,35 @@ const navLinks = [
 
 export function Navbar() {
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [user, setUser] = useState<any>(null);
+    const [balance, setBalance] = useState(0);
     const pathname = usePathname();
+    const supabase = createClientComponentClient();
+
+    useEffect(() => {
+        async function getSession() {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (user) {
+                setUser(user);
+                // Lấy số dư ví nếu là candidate
+                if (user.user_metadata?.role === 'candidate' || !user.user_metadata?.role) {
+                    const { data: extra } = await supabase
+                        .from('crm_b2c_extra')
+                        .select('wallet_balance')
+                        .eq('candidate_id', user.id)
+                        .single();
+                    if (extra) setBalance(extra.wallet_balance);
+                }
+            }
+        }
+        getSession();
+
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+            setUser(session?.user || null);
+        });
+
+        return () => subscription.unsubscribe();
+    }, [supabase]);
 
     return (
         <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-100">
@@ -48,20 +78,26 @@ export function Navbar() {
                         })}
                     </div>
 
-                    {/* Auth Buttons */}
+                    {/* Auth Buttons / User Menu */}
                     <div className="hidden md:flex items-center gap-3">
-                        <Link
-                            href="/login"
-                            className="text-sm font-medium text-slate-600 hover:text-slate-900 px-4 py-2 rounded-lg hover:bg-slate-50 transition-all"
-                        >
-                            Đăng nhập
-                        </Link>
-                        <Link
-                            href="/candidate"
-                            className="text-sm font-semibold bg-blue-600 text-white px-5 py-2.5 rounded-xl hover:bg-blue-700 transition-all shadow-md shadow-blue-200 hover:shadow-lg hover:shadow-blue-200"
-                        >
-                            Bắt đầu ngay
-                        </Link>
+                        {user ? (
+                            <UserMenu profile={user.user_metadata} balance={balance} />
+                        ) : (
+                            <>
+                                <Link
+                                    href="/login"
+                                    className="text-sm font-medium text-slate-600 hover:text-slate-900 px-4 py-2 rounded-lg hover:bg-slate-50 transition-all"
+                                >
+                                    Đăng nhập
+                                </Link>
+                                <Link
+                                    href="/candidate"
+                                    className="text-sm font-semibold bg-blue-600 text-white px-5 py-2.5 rounded-xl hover:bg-blue-700 transition-all shadow-md shadow-blue-200 hover:shadow-lg hover:shadow-blue-200"
+                                >
+                                    Bắt đầu ngay
+                                </Link>
+                            </>
+                        )}
                     </div>
 
                     {/* Mobile Menu Toggle */}
@@ -88,12 +124,25 @@ export function Navbar() {
                         </Link>
                     ))}
                     <div className="pt-4 flex flex-col gap-2">
-                        <Link href="/login" className="text-center text-sm font-medium py-3 rounded-xl border border-slate-200 text-slate-700">
-                            Đăng nhập
-                        </Link>
-                        <Link href="/candidate" className="text-center text-sm font-semibold py-3 rounded-xl bg-blue-600 text-white">
-                            Bắt đầu ngay
-                        </Link>
+                        {user ? (
+                            <Link 
+                                href="/dashboard/candidate" 
+                                className="flex items-center justify-center gap-2 py-3 rounded-xl bg-blue-600 text-white font-bold"
+                                onClick={() => setMobileOpen(false)}
+                            >
+                                <User className="w-5 h-5" />
+                                Dashboard của tôi
+                            </Link>
+                        ) : (
+                            <>
+                                <Link href="/login" className="text-center text-sm font-medium py-3 rounded-xl border border-slate-200 text-slate-700" onClick={() => setMobileOpen(false)}>
+                                    Đăng nhập
+                                </Link>
+                                <Link href="/candidate" className="text-center text-sm font-semibold py-3 rounded-xl bg-blue-600 text-white" onClick={() => setMobileOpen(false)}>
+                                    Bắt đầu ngay
+                                </Link>
+                            </>
+                        )}
                     </div>
                 </div>
             )}

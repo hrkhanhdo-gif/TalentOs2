@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createRequire } from 'module';
 import { fetchWithRetry, extractTextFromFile } from '@/lib/ai-utils';
-import { supabase } from '@/lib/supabase';
+import { supabase, getOrgId } from '@/lib/supabase';
 import { isFeatureEnabled } from '@/lib/feature';
 import { usageApi } from '@/lib/usage';
 
@@ -70,7 +70,11 @@ Yêu cầu:
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.7, response_mime_type: "application/json" }
+            generationConfig: { 
+                temperature: 0.2, 
+                response_mime_type: "application/json",
+                maxOutputTokens: 2048
+            }
         })
     });
 
@@ -81,20 +85,31 @@ Yêu cầu:
     }
 
     const resultData = await response.json();
-    const questionsText = resultData.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
+    const rawText = resultData.candidates?.[0]?.content?.parts?.map((p: any) => p.text).join('').trim() || "[]";
+    
     let questions: string[] = [];
     try {
-        questions = JSON.parse(questionsText);
+        // Dọn dẹp Markdown
+        const cleaned = rawText.replace(/^```json\s*|\s*```$/g, '').trim();
+        const parsed = JSON.parse(cleaned);
+        questions = Array.isArray(parsed) ? parsed : (parsed.questions || []);
     } catch (e) {
-        console.error("JSON Parse Error:", questionsText);
-        // Fallback questions if AI output is weird
-        questions = [
-            `Hãy giới thiệu về bản thân và kinh nghiệm liên quan đến vị trí ${position}.`,
-            "Dự án nào bạn cảm thấy tự hào nhất và vai trò của bạn trong đó là gì?",
-            "Làm thế nào để bạn cập nhật kiến thức chuyên môn mới nhất?",
-            "Hãy kể về một lần bạn gặp xung đột trong nhóm và cách bạn giải quyết nó.",
-            `Tại sao bạn lại chọn ứng tuyển vào vị trí ${position} tại thời điểm này?`
-        ];
+        console.error("JSON Parse Error in generate:", rawText);
+        // Fallback: Nếu là mảng bị cắt, thử dùng regex để nhặt các câu hỏi
+        const matches = rawText.match(/"([^"]+)"/g);
+        if (matches && matches.length > 2) {
+            questions = matches.map(m => m.replace(/"/g, '')).filter(q => q.length > 10 && !q.includes('question'));
+        }
+
+        if (questions.length === 0) {
+            questions = [
+                `Hãy giới thiệu về bản thân và kinh nghiệm liên quan đến vị trí ${position}.`,
+                "Dự án nào bạn cảm thấy tự hào nhất và vai trò của bạn trong đó là gì?",
+                "Làm thế nào để bạn cập nhật kiến thức chuyên môn mới nhất?",
+                "Hãy kể về một lần bạn gặp xung đột trong nhóm và cách bạn giải quyết nó.",
+                `Tại sao bạn lại chọn ứng tuyển vào vị trí ${position} tại thời điểm này?`
+            ];
+        }
     }
 
     // Save to Supabase (attempt to include new columns)
@@ -102,6 +117,7 @@ Yêu cầu:
     try {
         const { data: session, error: sErr } = await supabase.from('interview_sessions').insert({
             user_id: userId || null,
+            org_id: getOrgId() || null,
             position,
             language,
             status: 'in_progress',
@@ -115,6 +131,7 @@ Yêu cầu:
             sessionId = session.id;
             const questionInserts = questions.map((q: string, i: number) => ({
                 session_id: sessionId,
+                org_id: getOrgId() || null,
                 question_text: q,
                 sort_order: i
             }));
@@ -124,6 +141,7 @@ Yêu cầu:
             // Fallback to basic fields if new columns fail
             const { data: basicSession } = await supabase.from('interview_sessions').insert({
                 user_id: userId || null,
+                org_id: getOrgId() || null,
                 position,
                 language,
                 status: 'in_progress'

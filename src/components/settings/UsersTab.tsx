@@ -6,6 +6,7 @@ import {
     BriefcaseBusiness, ShieldCheck, UserCog, UserCheck, Eye, Trash 
 } from 'lucide-react';
 import { profileApi, systemSettingsApi } from '@/lib/database';
+import { waitForAuth } from '@/lib/supabase';
 import { Profile } from '@/lib/types';
 import toast from 'react-hot-toast';
 
@@ -13,10 +14,8 @@ export function UsersTab() {
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const [profiles, setProfiles] = useState<Profile[]>([]);
-    const [isUpdating, setIsUpdating] = useState<string | null>(null);
-    const [isAdding, setIsAdding] = useState(false);
     const [editingId, setEditingId] = useState<string | null>(null);
-    const [formData, setFormData] = useState({ username: '', full_name: '', email: '', role: 'Recruiter', department: '', position: '' });
+    const [formData, setFormData] = useState({ username: '', full_name: '', department: '', position: '' });
     
     const [departments, setDepartments] = useState<any[]>([]);
     const [positions, setPositions] = useState<any[]>([]);
@@ -28,6 +27,9 @@ export function UsersTab() {
     const loadData = async () => {
         setIsLoading(true);
         try {
+            const orgId = await waitForAuth();
+            if (!orgId) return;
+
             const [usersData, deptsData, posData] = await Promise.all([
                 profileApi.getAll(),
                 systemSettingsApi.getByType('DEPARTMENT'),
@@ -44,56 +46,7 @@ export function UsersTab() {
         }
     };
 
-    const handleRoleChange = async (userId: string, newRole: string) => {
-        setIsUpdating(userId);
-        try {
-            await profileApi.updateRole(userId, newRole);
-            setProfiles(profiles.map(p => p.id === userId ? { ...p, role: newRole as any } : p));
-            toast.success("Đã cập nhật quyền thành công!");
-        } catch (error) {
-            console.error(error);
-            toast.error("Lỗi khi cập nhật quyền tài khoản.");
-        } finally {
-            setIsUpdating(null);
-        }
-    };
 
-    const handleAddUser = async () => {
-        if (!formData.username || !formData.email) {
-            toast.error("Vui lòng nhập đầy đủ Username và Email.");
-            return;
-        }
-
-        setIsSaving(true);
-        try {
-            const newProfileData = {
-                id: crypto.randomUUID(),
-                email: formData.email,
-                full_name: formData.full_name,
-                username: formData.username,
-                department: formData.department,
-                position: formData.position,
-                role: formData.role as any
-            };
-
-            const newProfile = await profileApi.create(newProfileData);
-            if (newProfile) {
-                setProfiles([newProfile, ...profiles]);
-                setFormData({ username: '', full_name: '', email: '', role: 'Recruiter', department: '', position: '' });
-                setIsAdding(false);
-                toast.success("Đã tạo hồ sơ người dùng!");
-            }
-        } catch (error: any) {
-            console.error(error);
-            if (error?.message?.includes('foreign key')) {
-                toast.error("Lỗi: Tài khoản email này chưa tồn tại trong hệ thống Supabase Auth.");
-            } else {
-                toast.error("Lỗi: Không thể tạo người dùng. Có thể Username hoặc Email đã tồn tại.");
-            }
-        } finally {
-            setIsSaving(false);
-        }
-    };
 
     const handleDeleteUser = async (id: string, name: string) => {
         if (!confirm(`Xóa quyền truy cập của ${name}?`)) return;
@@ -113,13 +66,12 @@ export function UsersTab() {
                 full_name: formData.full_name,
                 username: formData.username,
                 department: formData.department,
-                position: formData.position,
-                role: formData.role as any
+                position: formData.position
             });
             if (updated) {
                 setProfiles(profiles.map(p => p.id === id ? updated : p));
                 setEditingId(null);
-                setFormData({ username: '', full_name: '', email: '', role: 'Recruiter', department: '', position: '' });
+                setFormData({ username: '', full_name: '', department: '', position: '' });
                 toast.success("Đã cập nhật thông tin người dùng!");
             }
         } catch (error: any) {
@@ -135,8 +87,6 @@ export function UsersTab() {
         setFormData({
             username: user.username || '',
             full_name: user.full_name || '',
-            email: user.email || '',
-            role: user.role || 'Recruiter',
             department: user.department || '',
             position: user.position || ''
         });
@@ -150,85 +100,25 @@ export function UsersTab() {
 
     return (
         <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="flex justify-between items-center mb-6 border-b border-slate-100 pb-4">
-                <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center">
-                         <UserCog size={24} />
+            {/* Header */}
+            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm mb-6">
+                <div className="flex items-center gap-5">
+                    <div className="w-14 h-14 bg-indigo-50 text-indigo-500 rounded-2xl flex items-center justify-center shadow-inner">
+                        <Users className="w-7 h-7" />
                     </div>
                     <div>
-                       <h2 className="text-lg font-black text-slate-800 ">Quản lý Tài Khoản (Phân Quyền)</h2>
-                       <p className="text-sm font-medium text-slate-500  mt-1">Danh sách nhân sự & Chuyên viên có quyền đăng nhập vào ATS.</p>
+                        <h2 className="text-2xl font-black text-slate-800 uppercase tracking-tight leading-none">Quản lý Tài Khoản & Tuyển Dụng</h2>
+                        <p className="text-xs font-bold text-slate-400 mt-2 uppercase tracking-widest italic opacity-70">
+                            Danh sách nhân sự, phòng ban và phân quyền hệ thống. (Chỉ Admin CRM mới được cấp tài khoản)
+                        </p>
                     </div>
                 </div>
-                {!isAdding ? (
-                    <button 
-                        onClick={() => setIsAdding(true)}
-                        className="bg-indigo-500 text-white px-6 py-2.5 rounded-xl font-black text-sm hover:bg-indigo-600 transition-all shadow-md flex items-center gap-2"
-                    >
-                        <Plus size={16} /> Thêm Người Dùng
-                    </button>
-                ) : (
-                    <div className="flex gap-2 animate-in slide-in-from-right-4 duration-300">
-                         <input 
-                            value={formData.username}
-                            onChange={e => setFormData({...formData, username: e.target.value})}
-                            placeholder="Username..."
-                            className="w-32 bg-white border border-slate-200 rounded-xl px-4 py-2 text-sm font-bold outline-none"
-                        />
-                         <input 
-                            value={formData.full_name}
-                            onChange={e => setFormData({...formData, full_name: e.target.value})}
-                            placeholder="Họ và tên..."
-                            className="w-40 bg-white border border-slate-200 rounded-xl px-4 py-2 text-sm font-bold outline-none"
-                        />
-                         <input 
-                            value={formData.email}
-                            onChange={e => setFormData({...formData, email: e.target.value})}
-                            placeholder="Email..."
-                            className="w-48 bg-white border border-slate-200 rounded-xl px-4 py-2 text-sm font-bold outline-none"
-                        />
-                         <select 
-                            value={formData.department}
-                            onChange={e => setFormData({...formData, department: e.target.value, position: ''})}
-                            className="w-40 bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold outline-none"
-                        >
-                            <option value="">Phòng ban...</option>
-                            {departments.map(d => <option key={d.id} value={d.key}>{d.key}</option>)}
-                        </select>
-                         <select 
-                            value={formData.position}
-                            onChange={e => setFormData({...formData, position: e.target.value})}
-                            className="w-40 bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold outline-none"
-                        >
-                            <option value="">Chức vụ...</option>
-                            {positions.map(p => <option key={p.id} value={p.key}>{p.key}</option>)}
-                        </select>
-                        <select 
-                            value={formData.role}
-                            onChange={e => setFormData({...formData, role: e.target.value})}
-                            className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold outline-none"
-                        >
-                            <option value="Admin">Admin</option>
-                            <option value="Manager">Manager</option>
-                            <option value="Recruiter">Recruiter</option>
-                            <option value="Viewer">Viewer</option>
-                        </select>
-                        <button 
-                            onClick={handleAddUser}
-                            disabled={isSaving}
-                            className="bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs font-black shadow-lg shadow-indigo-500/20"
-                        >
-                            Lưu
-                        </button>
-                        <button onClick={() => setIsAdding(false)} className="bg-slate-100 text-slate-400 px-4 py-2 rounded-xl text-xs font-black">Hủy</button>
-                    </div>
-                )}
             </div>
             
-            <div className="bg-white  border border-slate-200  rounded-3xl overflow-hidden shadow-sm transition-colors">
+            <div className="bg-white border border-slate-100 rounded-[2.5rem] shadow-xl shadow-slate-200/40 overflow-hidden">
                 <div className="overflow-x-auto">
-                    <table className="w-full text-left">
-                        <thead className="bg-slate-50  border-b border-slate-200  text-xs uppercase tracking-wider font-bold text-slate-500 ">
+                    <table className="w-full text-left border-collapse min-w-[800px]">
+                        <thead className="bg-slate-50/50 border-b border-slate-100 text-xs uppercase tracking-wider font-bold text-slate-500">
                             <tr>
                                 <th className="px-6 py-4">Nhân sự</th>
                                 <th className="px-6 py-4">Username (Đăng nhập)</th>
@@ -317,17 +207,14 @@ export function UsersTab() {
                                     </td>
                                     <td className="px-6 py-4">
                                         <div className="relative">
-                                            <select 
-                                                className={`w-full bg-white border ${profile.role === 'Admin' ? 'border-indigo-200 text-indigo-700 font-bold' : 'border-slate-200 text-slate-700'} rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all appearance-none cursor-pointer`}
-                                                value={editingId === profile.id ? formData.role : profile.role}
-                                                disabled={isUpdating === profile.id || (editingId !== null && editingId !== profile.id)}
-                                                onChange={(e) => editingId === profile.id ? setFormData({...formData, role: e.target.value}) : handleRoleChange(profile.id, e.target.value)}
-                                            >
-                                                <option value="Admin">Admin (Toàn quyền)</option>
-                                                <option value="Manager">Manager (Quản lý)</option>
-                                                <option value="Recruiter">Recruiter (Tuyển dụng)</option>
-                                                <option value="Viewer">Viewer (Chỉ xem)</option>
-                                            </select>
+                                            <span className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-widest flex w-fit ${
+                                                profile.role === 'Admin' ? 'bg-indigo-100 text-indigo-600' :
+                                                profile.role === 'Manager' ? 'bg-emerald-100 text-emerald-600' :
+                                                profile.role === 'Recruiter' ? 'bg-blue-100 text-blue-600' :
+                                                'bg-slate-100 text-slate-500'
+                                            }`}>
+                                                {profile.role || 'Viewer'}
+                                            </span>
                                         </div>
                                     </td>
                                     <td className="px-6 py-4 text-right">

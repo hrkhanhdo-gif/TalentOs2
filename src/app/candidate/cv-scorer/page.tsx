@@ -9,6 +9,8 @@ import {
 import { createClientComponentClient } from '@supabase/auth-helpers-nextjs';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
+import { getMainCvAction } from '@/app/actions/candidate';
+import toast from 'react-hot-toast';
 
 export default function CVSScorerPage() {
     const [viewState, setViewState] = useState<'upload' | 'analyzing' | 'result'>('upload');
@@ -22,68 +24,99 @@ export default function CVSScorerPage() {
     const [skillGapData, setSkillGapData] = useState<any>(null);
     const [isDeepAnalyzing, setIsDeepAnalyzing] = useState(false);
     const [targetPosition, setTargetPosition] = useState('');
+    const [mainCv, setMainCv] = useState<any>(null);
     const supabase = createClientComponentClient();
 
     useEffect(() => {
-        async function getUser() {
+        async function init() {
             const { data: { user } } = await supabase.auth.getUser();
-            if (user) setProfile(user.user_metadata || {});
-        }
-        getUser();
-    }, [supabase]);
-
-    const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        if (e.target.files && e.target.files[0]) {
-            const file = e.target.files[0];
-            setSelectedFile(file);
-            setViewState('analyzing');
-            setProgressStep(1);
-            setApiError(null);
-
-            // Step 1: Detect
-            setTimeout(() => setProgressStep(2), 1500); // 1.5s
-            
-            const formData = new FormData();
-            formData.append('file', file);
-            
-            try {
-                const res = await fetch('/api/cv-analysis', {
-                    method: 'POST',
-                    body: formData,
-                });
-                
-                let data: any = {};
-                const responseText = await res.text();
-                
-                try {
-                    data = JSON.parse(responseText);
-                } catch (e) {
-                    console.error("Server returned non-JSON:", responseText);
-                    setApiError(`Server trả về lỗi không xác định. Chi tiết: ${responseText.substring(0, 100)}...`);
-                    setViewState('upload');
-                    return;
+            if (user) {
+                setProfile(user.user_metadata || {});
+                const res = await getMainCvAction();
+                if (res.success && res.data) {
+                    setMainCv(res.data);
                 }
-                
-                if (res.ok) {
-                    setProgressStep(3); // Analyzing Depth
-                    setAnalysisData(data);
-                    setTimeout(() => {
-                        setProgressStep(4); // Finish
-                        setTimeout(() => setViewState('result'), 800);
-                    }, 1500);
-                } else {
-                    console.error("API Error Response:", data);
-                    setApiError(data.error || 'AI không thể phân tích CV này. Vui lòng thử lại sau.');
-                    setViewState('upload');
-                }
-                
-            } catch (err: any) {
-                console.error("Fetch Error:", err);
-                setApiError(`Lỗi kết nối: ${err.message || 'Máy chủ đang bận hoặc không phản hồi.'}`);
-                setViewState('upload');
             }
         }
+        init();
+    }, [supabase]);
+
+    const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement> | File) => {
+        const file = (e instanceof File) ? e : e.target.files?.[0];
+        if (!file) return;
+        
+        setSelectedFile(file);
+        setViewState('analyzing');
+        setProgressStep(1);
+        setApiError(null);
+
+        // Step 1: Detect
+        setTimeout(() => setProgressStep(2), 1500); // 1.5s
+        
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        try {
+            const res = await fetch('/api/cv-analysis', {
+                method: 'POST',
+                body: formData,
+            });
+            
+            let data: any = {};
+            const responseText = await res.text();
+            
+            try {
+                data = JSON.parse(responseText);
+            } catch (e) {
+                console.error("Server returned non-JSON:", responseText);
+                setApiError(`Server trả về lỗi không xác định. Chi tiết: ${responseText.substring(0, 100)}...`);
+                setViewState('upload');
+                return;
+            }
+            
+            if (res.ok) {
+                setProgressStep(3); // Analyzing Depth
+                setAnalysisData(data);
+                setTimeout(() => {
+                    setProgressStep(4); // Finish
+                    setTimeout(() => setViewState('result'), 800);
+                }, 1500);
+            } else {
+                console.error("API Error Response:", data);
+                setApiError(data.error || 'AI không thể phân tích CV này. Vui lòng thử lại sau.');
+                setViewState('upload');
+            }
+            
+        } catch (err: any) {
+            console.error("Fetch Error:", err);
+            setApiError(`Lỗi kết nối: ${err.message || 'Máy chủ đang bận hoặc không phản hồi.'}`);
+            setViewState('upload');
+        }
     };
+
+    const handleUseMainCv = async () => {
+        if (!mainCv) {
+            toast.error("Bạn chưa có CV chính. Vui lòng đặt một CV làm chính trong Dashboard.");
+            return;
+        }
+
+        if (mainCv.cv_type === 'created') {
+            toast.error("Tính năng phân tích trực tiếp CV hệ thống đang được phát triển. Vui lòng tải xuống bản PDF và upload lại.");
+            return;
+        }
+
+        const toastId = toast.loading("Đang chuẩn bị CV chính...");
+        try {
+            const response = await fetch(mainCv.file_url);
+            const blob = await response.blob();
+            const file = new File([blob], mainCv.title || "cv_chinh.pdf", { type: blob.type });
+            toast.success("Đã sẵn sàng!", { id: toastId });
+            handleFileUpload(file);
+        } catch (err) {
+            toast.error("Lỗi khi tải CV chính", { id: toastId });
+        }
+    };
+
 
     const handleDownloadPDF = async () => {
         try {
@@ -164,6 +197,26 @@ export default function CVSScorerPage() {
                         <h2 className="text-3xl font-extrabold text-slate-900 mb-4 tracking-tight">Cùng chấm điểm CV của bạn!</h2>
                         <p className="text-slate-500 font-medium mb-10 max-w-md mx-auto">Tải CV của bạn lên để hệ thống AI đánh giá, phân tích và đưa ra các gợi ý tối ưu chuẩn ATS nhất.</p>
                         
+                        {mainCv && (
+                            <div className="mb-8 p-4 bg-blue-50 border border-blue-100 rounded-2xl flex items-center justify-between text-left group hover:bg-blue-100 transition-colors animate-in fade-in slide-in-from-bottom-2">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-blue-600 shadow-sm">
+                                        <Star className="w-5 h-5 fill-blue-600" />
+                                    </div>
+                                    <div>
+                                        <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest">Sẵn sàng phân tích</p>
+                                        <p className="text-sm font-bold text-slate-800 truncate max-w-[200px]">{mainCv.title}</p>
+                                    </div>
+                                </div>
+                                <button 
+                                    onClick={handleUseMainCv}
+                                    className="bg-blue-600 text-white px-4 py-2 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-blue-700 transition-all shadow-md group-hover:scale-105 active:scale-95 flex items-center gap-2"
+                                >
+                                    <Zap className="w-3.5 h-3.5 fill-yellow-300 text-yellow-300" /> Phân tích ngay
+                                </button>
+                            </div>
+                        )}
+
                         <div className="border-2 border-dashed border-slate-300 rounded-[2rem] p-12 hover:border-blue-500 hover:bg-blue-50/50 transition-all cursor-pointer relative group">
                             <input type="file" accept=".pdf" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" onChange={handleFileUpload} />
                             <div className="flex flex-col items-center gap-4">

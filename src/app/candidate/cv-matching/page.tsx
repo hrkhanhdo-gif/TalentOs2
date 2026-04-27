@@ -14,6 +14,9 @@ import {
 } from 'recharts';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
+import { getMainCvAction } from '@/app/actions/candidate';
+import toast from 'react-hot-toast';
+import { createClientComponentClient } from '@supabase/auth-helpers-nextjs';
 
 // --- Components ---
 
@@ -36,6 +39,8 @@ export default function CVMatchingPage() {
     const [isLoading, setIsLoading] = useState(false);
     const [matchData, setMatchData] = useState<any>(null);
     const [error, setError] = useState<string | null>(null);
+    const [mainCv, setMainCv] = useState<any>(null);
+    const supabase = createClientComponentClient();
 
     // Form states
     const [fileCV, setFileCV] = useState<File | null>(null);
@@ -48,6 +53,36 @@ export default function CVMatchingPage() {
     const [clLength, setClLength] = useState('Ngắn');
 
     const pdfRef = useRef<HTMLDivElement>(null);
+
+    React.useEffect(() => {
+        async function init() {
+            const res = await getMainCvAction();
+            if (res.success && res.data) {
+                setMainCv(res.data);
+            }
+        }
+        init();
+    }, []);
+
+    const handleUseMainCv = async () => {
+        if (!mainCv) return;
+        
+        if (mainCv.cv_type === 'created') {
+            toast.error("Tính năng sử dụng CV hệ thống đang được phát triển. Vui lòng tải xuống bản PDF và upload lại.");
+            return;
+        }
+
+        const tid = toast.loading("Đang chuẩn bị CV chính...");
+        try {
+            const response = await fetch(mainCv.file_url);
+            const blob = await response.blob();
+            const file = new File([blob], mainCv.title || "cv_chinh.pdf", { type: blob.type });
+            setFileCV(file);
+            toast.success("Đã chọn CV chính", { id: tid });
+        } catch (err) {
+            toast.error("Lỗi khi tải CV chính", { id: tid });
+        }
+    };
 
     const handleMatch = async () => {
         setIsLoading(true);
@@ -145,6 +180,20 @@ export default function CVMatchingPage() {
                                     </div>
                                     <input type="file" className="hidden" accept=".pdf,.docx" onChange={(e) => setFileCV(e.target.files?.[0] || null)} />
                                 </label>
+
+                                {mainCv && (
+                                    <button 
+                                        onClick={handleUseMainCv}
+                                        className={`w-full py-3 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-2 ${
+                                            fileCV?.name === (mainCv.title || "cv_chinh.pdf")
+                                            ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20' 
+                                            : 'bg-blue-50 text-blue-600 hover:bg-blue-100'
+                                        }`}
+                                    >
+                                        <Star className={`w-3.5 h-3.5 ${fileCV?.name === (mainCv.title || "cv_chinh.pdf") ? 'fill-white' : ''}`} /> 
+                                        Sử dụng CV chính: {mainCv.title}
+                                    </button>
+                                )}
                                 <textarea 
                                     className="w-full h-32 p-4 bg-slate-50 border border-slate-200 rounded-2xl text-[11px] font-bold focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all placeholder:text-slate-300"
                                     placeholder="Hoặc dán nội dung CV vào đây..."

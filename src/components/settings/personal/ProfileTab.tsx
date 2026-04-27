@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Camera, Mail, Phone, Building2, UserCircle, Save, Loader2, Sparkles, ShieldCheck } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { supabase, waitForAuth } from '@/lib/supabase';
 import { profileApi } from '@/lib/database';
 import toast from 'react-hot-toast';
 import { useAppContext } from '@/context/AppContext';
@@ -20,6 +20,10 @@ export default function ProfileTab() {
 
     const loadProfile = async () => {
         try {
+            setIsLoading(true);
+            const orgId = await waitForAuth();
+            if (!orgId) return;
+
             const { data: { user } } = await supabase.auth.getUser();
             if (user) {
                 const data = await profileApi.getById(user.id);

@@ -32,7 +32,7 @@ export const usageApi = {
      */
     async checkLimit(featureName: string): Promise<boolean> {
         const orgId = getOrgId();
-        if (!orgId) return false;
+        if (!orgId) return true; // Default to true for B2C users (no org)
 
         try {
             // 1. Lấy thông tin gói cước

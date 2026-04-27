@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Building2, Plus, Trash2, Loader2, Briefcase, PlusCircle, PenSquare, X, Save } from 'lucide-react';
 import { systemSettingsApi } from '@/lib/database';
+import { waitForAuth } from '@/lib/supabase';
 import { SystemSetting } from '@/lib/types';
 import toast from 'react-hot-toast';
 
@@ -19,6 +20,10 @@ export function DepartmentTab() {
 
     const loadData = async () => {
         try {
+            setIsLoading(true);
+            const orgId = await waitForAuth();
+            if (!orgId) return;
+
             const [deptData, posData] = await Promise.all([
                 systemSettingsApi.getByType('DEPARTMENT'),
                 systemSettingsApi.getByType('POSITION')
@@ -26,6 +31,7 @@ export function DepartmentTab() {
             setDepartments(deptData || []);
             setPositions(posData || []);
         } catch (error) {
+            console.error(error);
             toast.error("Không thể tải danh sách dữ liệu.");
         } finally {
             setIsLoading(false);
@@ -224,33 +230,39 @@ function DepartmentCard({ dept, positions, onAddPos, onEditDept, onEditPos, onDe
     return (
         <div className="bg-white border border-slate-100 rounded-[2.5rem] shadow-xl shadow-slate-200/40 overflow-hidden flex flex-col group hover:border-emerald-200 transition-all">
             {/* Dept Header */}
-            <div className="bg-emerald-500 p-6 flex justify-between items-center text-white">
-                <div className="flex-1 mr-4">
-                    {editingId === dept.id ? (
+            <div className={`p-6 flex flex-col transition-all border-b border-white/10 ${editingId === dept.id ? 'bg-white border-emerald-200' : 'bg-emerald-500 text-white'}`}>
+                {editingId === dept.id ? (
+                    <div className="space-y-3 animate-in slide-in-from-top-2 duration-200">
+                        <div className="flex items-center gap-2 text-emerald-600 mb-1">
+                            <Building2 size={16} />
+                            <span className="text-[10px] font-black uppercase tracking-widest">Sửa tên phòng ban</span>
+                        </div>
                         <input 
                             autoFocus
                             value={editValue}
                             onChange={(e) => setEditValue(e.target.value)}
                             onKeyDown={(e) => e.key === 'Enter' && handleSaveEdit(dept.id, true)}
-                            className="w-full bg-white/20 border border-white/30 rounded-xl px-3 py-1.5 text-sm font-black outline-none placeholder:text-white/50"
+                            className="w-full bg-white border border-emerald-100 rounded-xl px-4 py-2.5 text-sm font-black text-slate-800 outline-none ring-4 ring-emerald-500/10"
                         />
-                    ) : (
-                        <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
-                                <Building2 size={16} />
-                            </div>
-                            <span className="font-black text-sm uppercase tracking-wider">{dept.key}</span>
+                        <div className="flex gap-2 justify-end">
+                            <button onClick={() => setEditingId(null)} className="px-4 py-2 bg-slate-100 text-slate-500 rounded-xl text-[10px] font-black uppercase hover:bg-slate-200 transition-colors">Hủy</button>
+                            <button onClick={() => handleSaveEdit(dept.id, true)} className="px-5 py-2 bg-emerald-500 text-white rounded-xl text-[10px] font-black uppercase hover:bg-emerald-600 shadow-lg shadow-emerald-500/20 transition-all">Lưu thay đổi</button>
                         </div>
-                    )}
-                </div>
-                <div className="flex gap-1 shrink-0">
-                    {editingId === dept.id ? (
-                        <button onClick={() => handleSaveEdit(dept.id, true)} className="p-1.5 hover:bg-white/20 rounded-lg"><Save size={14}/></button>
-                    ) : (
-                        <button onClick={() => handleStartEdit(dept.id, dept.key)} className="p-1.5 hover:bg-white/20 rounded-lg transition-colors"><PenSquare size={14}/></button>
-                    )}
-                    <button onClick={() => onDelete(dept.id, 'DEPARTMENT')} className="p-1.5 hover:bg-rose-500/50 rounded-lg transition-colors"><Trash2 size={14}/></button>
-                </div>
+                    </div>
+                ) : (
+                    <div className="flex justify-between items-center w-full">
+                        <div className="flex items-center gap-3 min-w-0 pr-2">
+                            <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center shrink-0">
+                                <Building2 size={20} />
+                            </div>
+                            <span className="font-black text-sm uppercase tracking-wider break-words leading-tight" title={dept.key}>{dept.key}</span>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0 bg-white/10 p-1 rounded-xl">
+                            <button onClick={() => handleStartEdit(dept.id, dept.key)} className="p-2 hover:bg-white/20 rounded-lg text-white transition-colors" title="Sửa"><PenSquare size={16}/></button>
+                            <button onClick={() => onDelete(dept.id, 'DEPARTMENT')} className="p-2 hover:bg-rose-500 rounded-lg text-white transition-colors" title="Xóa"><Trash2 size={16}/></button>
+                        </div>
+                    </div>
+                )}
             </div>
 
             {/* Positions List */}
@@ -263,53 +275,69 @@ function DepartmentCard({ dept, positions, onAddPos, onEditDept, onEditPos, onDe
                 )}
                 
                 {positions.map((p: any) => (
-                    <div key={p.id} className="flex items-center justify-between bg-slate-50 p-3.5 rounded-2xl group/pos hover:bg-emerald-50 transition-colors border border-transparent hover:border-emerald-100">
+                    <div key={p.id} className="animate-in fade-in duration-300">
                         {editingId === p.id ? (
-                            <input 
-                                autoFocus
-                                value={editValue}
-                                onChange={(e) => setEditValue(e.target.value)}
-                                onKeyDown={(e) => e.key === 'Enter' && handleSaveEdit(p.id, false)}
-                                className="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-1 text-sm font-bold outline-none"
-                            />
-                        ) : (
-                            <span className="text-sm font-bold text-slate-600">
-                                {p.key.includes(':') ? p.key.split(':')[1] : p.key}
-                            </span>
-                        )}
-                        <div className="flex gap-1 shrink-0 ml-2">
-                            {editingId === p.id ? (
-                                <button onClick={() => handleSaveEdit(p.id, false)} className="text-emerald-500 hover:text-emerald-600"><Save size={14}/></button>
-                            ) : (
-                                <button 
-                                    onClick={() => handleStartEdit(p.id, p.key)}
-                                    className="text-slate-300 hover:text-emerald-500"
-                                >
+                            <div className="p-4 bg-emerald-50/50 rounded-2xl border border-emerald-100 space-y-3 shadow-sm border-2">
+                                <div className="flex items-center gap-2 text-emerald-600">
                                     <PenSquare size={14} />
-                                </button>
-                            )}
-                            <button 
-                                onClick={() => onDelete(p.id, 'POSITION')}
-                                className="text-slate-300 hover:text-rose-500"
-                            >
-                                <Trash2 size={14} />
-                            </button>
-                        </div>
+                                    <span className="text-[10px] font-black uppercase tracking-widest">Sửa vị trí</span>
+                                </div>
+                                <input 
+                                    autoFocus
+                                    value={editValue}
+                                    onChange={(e) => setEditValue(e.target.value)}
+                                    onKeyDown={(e) => e.key === 'Enter' && handleSaveEdit(p.id, false)}
+                                    className="w-full bg-white border border-emerald-200 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-700 outline-none ring-4 ring-emerald-500/5 focus:border-emerald-400"
+                                    placeholder="Tên vị trí..."
+                                />
+                                <div className="flex gap-2 justify-end">
+                                    <button onClick={() => setEditingId(null)} className="px-4 py-2 bg-white border border-slate-200 text-slate-500 rounded-xl text-[10px] font-black uppercase hover:bg-slate-50 transition-colors">Hủy</button>
+                                    <button onClick={() => handleSaveEdit(p.id, false)} className="px-5 py-2 bg-emerald-500 text-white rounded-xl text-[10px] font-black uppercase hover:bg-emerald-600 shadow-md transition-all">Lưu</button>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="flex items-center bg-slate-50 p-4 rounded-2xl group/pos hover:bg-emerald-50 transition-all border border-transparent hover:border-emerald-100 hover:shadow-sm">
+                                <div className="flex-1 min-w-0">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0 shadow-[0_0_8px_rgba(52,211,153,0.5)]"></div>
+                                        <span className="text-sm font-bold text-slate-600 break-words leading-snug">
+                                            {p.key.includes(':') ? p.key.split(':')[1] : p.key}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div className="flex gap-1 shrink-0 ml-3 bg-white/50 p-1.5 rounded-xl opacity-0 group-hover/pos:opacity-100 transition-all scale-95 group-hover/pos:scale-100">
+                                    <button 
+                                        onClick={() => handleStartEdit(p.id, p.key)}
+                                        className="p-1.5 text-slate-400 hover:text-emerald-500 hover:bg-emerald-100 rounded-lg transition-colors"
+                                    >
+                                        <PenSquare size={16} />
+                                    </button>
+                                    <button 
+                                        onClick={() => onDelete(p.id, 'POSITION')}
+                                        className="p-1.5 text-slate-400 hover:text-rose-500 hover:bg-rose-100 rounded-lg transition-colors"
+                                    >
+                                        <Trash2 size={16} />
+                                    </button>
+                                </div>
+                            </div>
+                        )}
                     </div>
                 ))}
 
                 {isAdding ? (
-                    <div className="flex gap-2 animate-in slide-in-from-top-2 duration-200">
+                    <div className="flex flex-col gap-2 p-3 bg-emerald-50/50 rounded-2xl border border-emerald-100 animate-in slide-in-from-top-2 duration-200">
                         <input 
                             autoFocus
                             value={newPos}
                             onChange={e => setNewPos(e.target.value)}
                             onKeyDown={e => e.key === 'Enter' && handleAdd()}
                             placeholder="Tên vị trí..." 
-                            className="flex-1 bg-white border border-slate-200 rounded-xl px-4 py-2 text-xs font-bold focus:ring-2 focus:ring-emerald-500/20 outline-none"
+                            className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2 text-xs font-bold focus:ring-2 focus:ring-emerald-500/20 outline-none"
                         />
-                        <button onClick={handleAdd} disabled={isSaving || !newPos} className="bg-emerald-500 text-white p-2 rounded-xl hover:bg-emerald-600"><Plus size={16}/></button>
-                        <button onClick={() => setIsAdding(false)} className="bg-slate-100 text-slate-400 p-2 rounded-xl hover:bg-slate-200"><X size={16}/></button>
+                        <div className="flex gap-2 justify-end">
+                            <button onClick={() => setIsAdding(false)} className="bg-slate-100 text-slate-400 px-3 py-2 rounded-lg hover:bg-slate-200 text-[10px] font-black uppercase">Hủy</button>
+                            <button onClick={handleAdd} disabled={isSaving || !newPos} className="bg-emerald-500 text-white px-4 py-2 rounded-lg hover:bg-emerald-600 text-[10px] font-black uppercase shadow-sm">Thêm</button>
+                        </div>
                     </div>
                 ) : (
                     <button 

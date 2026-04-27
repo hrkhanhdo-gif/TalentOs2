@@ -11,9 +11,10 @@ import {
     Plus,
     Users
 } from 'lucide-react';
-import { ticketApi, profileApi, projectApi, systemSettingsApi, companyApi, recruiterApi } from '@/lib/database';
+import { ticketApi, profileApi, projectApi, systemSettingsApi, companyApi, recruiterApi, sourcesApi, costApi } from '@/lib/database';
 import { useEffect } from 'react';
 import toast from 'react-hot-toast';
+import { Trash2 } from 'lucide-react';
 
 interface AddTicketModalProps {
     isOpen: boolean;
@@ -68,6 +69,8 @@ export function AddTicketModal({ isOpen, onClose, onSuccess, editTicket }: AddTi
     const [users, setUsers] = useState<any[]>([]);
     const [recruiters, setRecruiters] = useState<any[]>([]);
     const [addresses, setAddresses] = useState<any[]>([]);
+    const [availableSources, setAvailableSources] = useState<any[]>([]);
+    const [costItems, setCostItems] = useState<{ source_name: string, amount: number, description: string }[]>([]);
 
     useEffect(() => {
         const loadInitialData = async () => {
@@ -114,7 +117,19 @@ export function AddTicketModal({ isOpen, onClose, onSuccess, editTicket }: AddTi
                         isPublic: editTicket.is_public || false,
                         salaryRange: editTicket.salary_range || ''
                     });
+
+                    // Load chi phí
+                    const costs = await costApi.getByTicket(editTicket.id);
+                    setCostItems(costs.map((c: any) => ({
+                        source_name: c.source_name,
+                        amount: c.amount,
+                        description: c.description || ''
+                    })));
                 }
+
+                // Load sources for dropdown
+                const sources = await sourcesApi.getAll();
+                setAvailableSources(sources);
             } catch (error) {
                 console.error("Lỗi khi load dữ liệu động cho Ticket:", error);
             }
@@ -129,6 +144,7 @@ export function AddTicketModal({ isOpen, onClose, onSuccess, editTicket }: AddTi
                     recruiterId: '', dateNeeded: '', deadline: '', jdTitle: '', jdDescription: '',
                     jdRequirements: '', jdBenefits: '', isPublic: false, salaryRange: ''
                 });
+                setCostItems([]);
             }
             loadInitialData();
         }
@@ -169,12 +185,18 @@ export function AddTicketModal({ isOpen, onClose, onSuccess, editTicket }: AddTi
 
             if (editTicket) {
                 await ticketApi.update(editTicket.id, ticketData);
-                toast.success('Cập nhật yêu cầu thành công!');
+                // Cập nhật chi phí
+                await costApi.saveCosts(editTicket.id, costItems);
+                toast.success('Cập nhật yêu cầu & Chi phí thành công!');
             } else {
-                await ticketApi.create({
+                const newTicket = await ticketApi.create({
                     ...ticketData,
                     status: 'Pending'
                 });
+                // Lưu chi phí
+                if (newTicket?.id) {
+                    await costApi.saveCosts(newTicket.id, costItems);
+                }
                 toast.success('Đã lưu & Gửi yêu cầu thành công!');
             }
             
@@ -208,10 +230,10 @@ export function AddTicketModal({ isOpen, onClose, onSuccess, editTicket }: AddTi
                 <div className="flex-1 overflow-y-auto p-6 bg-slate-50/50 space-y-6 custom-scrollbar">
                     
                     {/* Báo Cáo Nhanh (Stats Cards) */}
-                    <div className="grid grid-cols-4 gap-4">
-                        <StatCard label="SỐ LƯỢNG TUYỂN" value="0/1" color="bg-primary/5 text-primary" />
-                        <StatCard label="CHI PHÍ ĐÃ CHI" value="0 đ" color="bg-primary/10 text-primary" />
-                        <StatCard label="DEADLINE" sub="Ngày nữa" value="243" color="bg-amber-50 text-amber-600" />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <StatCard label="SỐ LƯỢNG TUYỂN" value={`0/${formData.quantity}`} color="bg-primary/5 text-primary" />
+                        <StatCard label="CHI PHÍ DỰ KIẾN" value={`${costItems.reduce((sum, item) => sum + item.amount, 0).toLocaleString()} đ`} color="bg-primary/10 text-primary" />
+                        <StatCard label="DEADLINE" sub="Ngày nữa" value={formData.deadline ? Math.max(0, Math.ceil((new Date(formData.deadline).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))).toString() : '--'} color="bg-amber-50 text-amber-600" />
                         <StatCard label="HIỆU QUẢ (%)" sub="(Đúng hạn/Yêu cầu)" value="0.0%" color="bg-primary/5 text-primary" />
                     </div>
 
@@ -236,11 +258,9 @@ export function AddTicketModal({ isOpen, onClose, onSuccess, editTicket }: AddTi
 
                     {/* Block Phê duyệt Ticket */}
                     <div className="bg-primary/5 border border-primary/10 rounded-2xl p-5 shadow-sm space-y-4">
-                        <h3 className="text-xs font-bold text-primary uppercase tracking-widest flex items-center gap-2">
-                            <CheckCircle2 className="w-4 h-4" /> Phê duyệt Ticket (Admin Only)
-                        </h3>
-                        <div className="flex items-end gap-4">
-                             <div className="flex-1 space-y-1.5">
+                        <h3 className="text-xs font-bold text-primary uppercase tracking-widest">Phê duyệt & Phân công</h3>
+                        <div className="flex flex-col sm:flex-row items-start sm:items-end gap-4">
+                             <div className="flex-1 w-full space-y-1.5">
                                  <label className="text-[10px] font-bold text-sky-700 uppercase tracking-wider">Phân công Recruiter</label>
                                  <select 
                                     value={formData.recruiterId}
@@ -259,7 +279,6 @@ export function AddTicketModal({ isOpen, onClose, onSuccess, editTicket }: AddTi
                                              ))}
                                          </optgroup>
                                      )}
-
                                      {/* Nhóm 2: Quản lý & Admin (từ bảng profiles) */}
                                      <optgroup label="Tài khoản Hệ thống">
                                          {users.map(u => (
@@ -270,13 +289,77 @@ export function AddTicketModal({ isOpen, onClose, onSuccess, editTicket }: AddTi
                                      </optgroup>
                                  </select>
                              </div>
-                             <button className="bg-primary text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-sm hover:opacity-90 transition-all">Duyệt</button>
-                             <button className="bg-rose-500 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-sm hover:bg-rose-600 transition-colors">Từ chối</button>
+                             <div className="flex gap-2 w-full sm:w-auto">
+                                <button className="flex-1 sm:flex-none bg-primary text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-sm hover:opacity-90 transition-all">Duyệt</button>
+                                <button className="flex-1 sm:flex-none bg-rose-500 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-sm hover:bg-rose-600 transition-colors">Từ chối</button>
+                             </div>
                         </div>
-                        <div className="flex justify-between items-center pt-2">
-                             <p className="text-xs text-primary font-bold">Quản lý Chi phí</p>
-                             <button className="text-primary text-xs font-bold hover:underline flex items-center gap-1"><Plus className="w-3 h-3" /> Thêm chi phí</button>
-                        </div>
+                    <div className="flex justify-between items-center pt-2">
+                         <p className="text-xs text-primary font-bold">Quản lý Chi phí Tuyển dụng</p>
+                         <button 
+                            type="button"
+                            onClick={() => setCostItems([...costItems, { source_name: '', amount: 0, description: '' }])}
+                            className="text-primary text-xs font-bold hover:underline flex items-center gap-1"
+                         >
+                            <Plus className="w-3 h-3" /> Thêm nguồn & chi phí
+                         </button>
+                    </div>
+
+                        {costItems.map((item, index) => (
+                            <div key={index} className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end animate-in slide-in-from-top-2 duration-200">
+                                <div className="md:col-span-4">
+                                    <select 
+                                        value={item.source_name}
+                                        onChange={(e) => {
+                                            const newCosts = [...costItems];
+                                            newCosts[index].source_name = e.target.value;
+                                            setCostItems(newCosts);
+                                        }}
+                                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-700 outline-none"
+                                    >
+                                        <option value="">-- Chọn Nguồn --</option>
+                                        {availableSources.map(s => (
+                                            <option key={s.id} value={s.name}>{s.name}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                                <div className="md:col-span-2">
+                                    <input 
+                                        type="number" 
+                                        placeholder="Số tiền"
+                                        value={item.amount}
+                                        onChange={(e) => {
+                                            const newCosts = [...costItems];
+                                            newCosts[index].amount = parseInt(e.target.value) || 0;
+                                            setCostItems(newCosts);
+                                        }}
+                                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-700 outline-none"
+                                    />
+                                </div>
+                                <div className="md:col-span-5">
+                                    <input 
+                                        type="text" 
+                                        placeholder="Ghi chú (VD: Gói lọc CV)"
+                                        value={item.description}
+                                        onChange={(e) => {
+                                            const newCosts = [...costItems];
+                                            newCosts[index].description = e.target.value;
+                                            setCostItems(newCosts);
+                                        }}
+                                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-700 outline-none"
+                                    />
+                                </div>
+                                <div className="md:col-span-1">
+                                    <button 
+                                        type="button"
+                                        onClick={() => setCostItems(costItems.filter((_, i) => i !== index))}
+                                        className="w-full p-2.5 text-rose-500 hover:bg-rose-50 border border-slate-200 md:border-none rounded-xl transition-colors flex items-center justify-center"
+                                    >
+                                        <Trash2 className="w-5 h-5" />
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
                     </div>
 
                     {/* Tabs Box */}
@@ -299,8 +382,8 @@ export function AddTicketModal({ isOpen, onClose, onSuccess, editTicket }: AddTi
                         <div className="p-6">
                             {activeTab === 'info' ? (
                                 <div className="space-y-6">
-                                    <div className="grid grid-cols-3 gap-6">
-                                        <div className="space-y-1.5 col-span-2">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                        <div className="space-y-1.5 md:col-span-2 lg:col-span-2">
                                             <label className="text-xs font-bold text-slate-600">Dự án</label>
                                             <select 
                                                 value={formData.projectId}
@@ -313,9 +396,7 @@ export function AddTicketModal({ isOpen, onClose, onSuccess, editTicket }: AddTi
                                                 ))}
                                             </select>
                                         </div>
-                                    </div>
-                                    
-                                    <div className="grid grid-cols-2 gap-4">
+                                        
                                         <div className="space-y-1.5">
                                             <label className="text-xs font-bold text-slate-600">Vị trí/Chức danh</label>
                                             <select 
@@ -359,7 +440,7 @@ export function AddTicketModal({ isOpen, onClose, onSuccess, editTicket }: AddTi
                                                 <option value="Freelance">Freelance</option>
                                             </select>
                                         </div>
-                                        <div className="space-y-1.5 col-span-2">
+                                        <div className="space-y-1.5 col-span-1 md:col-span-2 lg:col-span-2">
                                             <label className="text-xs font-bold text-slate-600">Văn phòng / Địa điểm</label>
                                             <select 
                                                 value={formData.office} 
@@ -376,7 +457,7 @@ export function AddTicketModal({ isOpen, onClose, onSuccess, editTicket }: AddTi
                                     
                                     <div>
                                          <h4 className="text-sm font-bold text-blue-600 border-b border-blue-100 pb-2 mb-4">Yêu cầu sơ bộ ứng viên</h4>
-                                         <div className="grid grid-cols-3 gap-4">
+                                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                                               <div className="space-y-1.5">
                                                    <label className="text-xs font-bold text-slate-600">Giới tính</label>
                                                    <select 
@@ -411,7 +492,7 @@ export function AddTicketModal({ isOpen, onClose, onSuccess, editTicket }: AddTi
                                                        <option value="Thạc sĩ">Thạc sĩ</option>
                                                    </select>
                                               </div>
-                                              <div className="space-y-1.5 col-span-2">
+                                              <div className="space-y-1.5 sm:col-span-2 lg:col-span-2">
                                                    <label className="text-xs font-bold text-slate-600">Chuyên ngành</label>
                                                    <input 
                                                         value={formData.major} 
@@ -419,7 +500,7 @@ export function AddTicketModal({ isOpen, onClose, onSuccess, editTicket }: AddTi
                                                         className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium outline-none" 
                                                    />
                                               </div>
-                                              <div className="space-y-1.5">
+                                              <div className="space-y-1.5 col-span-1">
                                                    <label className="text-xs font-bold text-slate-600">Kinh nghiệm</label>
                                                    <input 
                                                         value={formData.experience} 
@@ -433,7 +514,7 @@ export function AddTicketModal({ isOpen, onClose, onSuccess, editTicket }: AddTi
                                     
                                     <div>
                                          <h4 className="text-sm font-bold text-blue-600 border-b border-blue-100 pb-2 mb-4">Thời gian & Quản lý</h4>
-                                         <div className="grid grid-cols-3 gap-4">
+                                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                                               <div className="space-y-1.5">
                                                    <label className="text-xs font-bold text-slate-600">Quản lý trực tiếp</label>
                                                    <select 

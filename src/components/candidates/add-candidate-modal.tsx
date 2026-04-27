@@ -12,7 +12,8 @@ import { candidateApi, systemSettingsApi, storageApi } from '@/lib/database';
 import toast from 'react-hot-toast';
 import { useEffect, useRef } from 'react';
 
-export function AddCandidateModal({ isOpen, onClose, onRefresh }: { isOpen: boolean, onClose: () => void, onRefresh: () => void }) {
+export function AddCandidateModal({ isOpen, onClose, onRefresh, initialData }: { isOpen: boolean, onClose: () => void, onRefresh: () => void, initialData?: Candidate | null }) {
+    const isEdit = !!initialData;
     const [activeTab, setActiveTab] = useState('general');
     const [isParsing, setIsParsing] = useState(false);
     const [isMatching, setIsMatching] = useState(false);
@@ -66,8 +67,49 @@ export function AddCandidateModal({ isOpen, onClose, onRefresh }: { isOpen: bool
                 console.error("Lỗi tải Settings:", error);
             }
         };
-        if (isOpen) loadInitialData();
-    }, [isOpen]);
+        if (isOpen) {
+            loadInitialData();
+            if (initialData) {
+                setFormData({
+                    name: initialData.name || '',
+                    gender: initialData.gender || '',
+                    birth_year: initialData.birth_year?.toString() || '',
+                    phone: initialData.phone || '',
+                    email: initialData.email || '',
+                    school: initialData.school || '',
+                    degree: initialData.education_level || '',
+                    major: initialData.major || '',
+                    experience: initialData.experience || '',
+                    department: initialData.department || '',
+                    position: initialData.position || '',
+                    recruiter: initialData.recruiter || '',
+                    source: initialData.source || '',
+                    status: initialData.status || 'New',
+                    contact_status: initialData.contact_status || 'Mới tiếp nhận',
+                    ticket: '',
+                    job_id: '',
+                    salary: initialData.salary_expectation || '',
+                    cv_text: initialData.resume_text || '',
+                    cv_url: initialData.cv_url || '',
+                    cv_filename: initialData.cv_filename || '',
+                    cv_size: initialData.cv_size || 0,
+                    ai_score: initialData.ai_ranking_score || 0,
+                    ai_strength: initialData.ai_strength || '',
+                    ai_weakness: initialData.ai_weakness || ''
+                });
+            } else {
+                setFormData({
+                    name: '', gender: '', birth_year: '', phone: '', email: '',
+                    school: '', degree: '', major: '', experience: '',
+                    department: '', position: '', recruiter: '', source: '',
+                    status: 'New', contact_status: 'Mới tiếp nhận', ticket: '',
+                    job_id: '', salary: '', cv_text: '', cv_url: '',
+                    cv_filename: '', cv_size: 0, ai_score: 0,
+                    ai_strength: '', ai_weakness: ''
+                });
+            }
+        }
+    }, [isOpen, initialData]);
 
     if (!isOpen) return null;
 
@@ -134,18 +176,26 @@ export function AddCandidateModal({ isOpen, onClose, onRefresh }: { isOpen: bool
     const handleSave = async () => {
         setIsSaving(true);
         try {
-            await candidateApi.create({
+            const dataToSave = {
                 ...formData,
                 birth_year: formData.birth_year ? parseInt(formData.birth_year) : null,
                 salary_expectation: formData.salary,
                 resume_text: formData.cv_text,
-                ai_ranking_score: formData.ai_score
-            });
+                ai_ranking_score: formData.ai_score,
+                education_level: formData.degree
+            };
+
+            if (isEdit && initialData) {
+                await candidateApi.update(initialData.id, dataToSave);
+                toast.success('Đã cập nhật hồ sơ ứng viên!');
+            } else {
+                await candidateApi.create(dataToSave);
+                toast.success('Đã tạo hồ sơ ứng viên thành công!');
+            }
             onRefresh();
             onClose();
-            alert('Đã tạo hồ sơ ứng viên thành công!');
         } catch (error) {
-            alert('Lỗi khi lưu: ' + error);
+            toast.error('Lỗi khi lưu: ' + error);
         } finally {
             setIsSaving(false);
         }
@@ -158,9 +208,9 @@ export function AddCandidateModal({ isOpen, onClose, onRefresh }: { isOpen: bool
                 <div className="bg-[#10b981] p-6 flex justify-between items-center text-white">
                     <div className="flex items-center gap-4">
                         <div className="w-10 h-10 bg-white/20 rounded-2xl flex items-center justify-center">
-                            <Plus className="w-6 h-6" />
+                            <Plus className={`w-6 h-6 ${isEdit ? 'rotate-45' : ''}`} />
                         </div>
-                        <h2 className="text-xl font-black tracking-tight uppercase">Thêm ứng viên mới</h2>
+                        <h2 className="text-xl font-black tracking-tight uppercase">{isEdit ? 'Chỉnh sửa ứng viên' : 'Thêm ứng viên mới'}</h2>
                     </div>
                     <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-full transition-colors">
                         <X className="w-6 h-6" />
@@ -449,7 +499,7 @@ export function AddCandidateModal({ isOpen, onClose, onRefresh }: { isOpen: bool
                             className="flex items-center gap-2 px-10 py-4 bg-[#10b981] hover:bg-[#059669] text-white rounded-2xl font-black transition-all shadow-lg shadow-emerald-100 text-xs uppercase disabled:opacity-50"
                         >
                             {isSaving ? <Loader2 size={18} className="animate-spin" /> : <CheckCircle2 size={18} />} 
-                            Tạo Hồ sơ
+                            {isEdit ? 'Cập nhật' : 'Tạo Hồ sơ'}
                         </button>
                     </div>
                 </div>

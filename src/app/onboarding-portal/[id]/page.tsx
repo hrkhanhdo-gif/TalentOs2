@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { hrisApi, profileApi } from '@/lib/database';
+import { hrisApi, profileApi, candidateApi, recruiterApi } from '@/lib/database';
 import { OnboardingProcess, OnboardingSubmission } from '@/lib/types';
 import { 
     Zap, 
@@ -24,7 +24,9 @@ import {
     Banknote,
     Phone,
     MapPin,
-    AlertCircle
+    AlertCircle,
+    Edit,
+    RefreshCcw
 } from 'lucide-react';
 import { Logo } from '@/components/layout/Logo';
 import { toast } from 'react-hot-toast';
@@ -43,6 +45,7 @@ export default function OnboardingPortal() {
     const router = useRouter();
     const [process, setProcess] = useState<OnboardingProcess | null>(null);
     const [submission, setSubmission] = useState<Partial<OnboardingSubmission>>({});
+    const [recruiterInfo, setRecruiterInfo] = useState<any>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [activeStep, setActiveStep] = useState(1);
     const [isSaving, setIsSaving] = useState(false);
@@ -64,6 +67,34 @@ export default function OnboardingPortal() {
             
             const submissionData = await hrisApi.getSubmission(processData.id);
             if (submissionData) setSubmission(submissionData);
+
+            // Fetch candidate and recruiter info
+            const candidateData = await candidateApi.getById(processData.candidate_id || id as string);
+            if (candidateData) {
+                if (candidateData.recruiter) {
+                    const recruiters = await recruiterApi.getAll();
+                    // @ts-ignore
+                    const assignedRecruiter = recruiters.find((r: any) => r.name === candidateData.recruiter);
+                    if (assignedRecruiter) {
+                        setRecruiterInfo({
+                            name: assignedRecruiter.name,
+                            contact: assignedRecruiter.phone || assignedRecruiter.email || 'Liên hệ qua email công ty',
+                            role: assignedRecruiter.role || 'Recruiter'
+                        });
+                    }
+                } else if (candidateData.created_by) {
+                    const profiles = await profileApi.getAll();
+                    // @ts-ignore
+                    const creator = profiles.find((p: any) => p.id === candidateData.created_by);
+                    if (creator) {
+                        setRecruiterInfo({
+                            name: creator.full_name || creator.username,
+                            contact: creator.email || 'Liên hệ qua email công ty',
+                            role: creator.position || creator.role || 'HR'
+                        });
+                    }
+                }
+            }
         } catch (error) {
             console.error("Load data error:", error);
             toast.error("Không thể tải thông tin onboarding");
@@ -180,7 +211,7 @@ export default function OnboardingPortal() {
                         {activeStep === 3 && <StepProfile submission={submission} setSubmission={setSubmission} />}
                         {activeStep === 4 && <StepPolicies />}
                         {activeStep === 5 && <StepDocuments />}
-                        {activeStep === 6 && <StepConfirmation />}
+                        {activeStep === 6 && <StepConfirmation resetToStep1={() => setActiveStep(1)} goToStep3={() => setActiveStep(3)} recruiterInfo={recruiterInfo} />}
                     </div>
                 </div>
 
@@ -440,7 +471,7 @@ function StepDocuments() {
     );
 }
 
-function StepConfirmation() {
+function StepConfirmation({ resetToStep1, goToStep3, recruiterInfo }: { resetToStep1: () => void, goToStep3: () => void, recruiterInfo: any }) {
     return (
         <div className="space-y-10 text-center py-20">
             <div className="w-32 h-32 bg-blue-500 text-white rounded-[3rem] flex items-center justify-center mx-auto shadow-2xl shadow-blue-500/30 animate-bounce">
@@ -448,26 +479,34 @@ function StepConfirmation() {
             </div>
             <div className="space-y-4">
                 <h1 className="text-5xl font-black text-slate-900 uppercase tracking-tight">Tuyệt vời!</h1>
-                <p className="text-2xl text-slate-400 font-bold leading-relaxed max-w-2xl mx-auto">Hồ sơ của bạn đã được tiếp nhận và xử lý bởi bộ phận nhân sự. Chúc mừng bạn đã chính thức trở thành một phần của <span className="text-blue-500">TalentOS Global</span>.</p>
+                <p className="text-2xl text-slate-400 font-bold leading-relaxed max-w-2xl mx-auto">Hồ sơ của bạn đã được tiếp nhận và xử lý. Chúc mừng bạn đã chính thức trở thành một phần của <span className="text-blue-500">TalentOS Global</span>.</p>
             </div>
             
             <div className="bg-white p-10 rounded-[3.5rem] border border-slate-100 shadow-2xl shadow-slate-200/50 max-w-md mx-auto space-y-6">
-                <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest\">Thông tin liên hệ HR</h3>
+                <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest">Thông tin liên hệ phụ trách</h3>
                 <div className="flex items-center gap-4 justify-center">
-                     <div className="w-12 h-12 rounded-full overflow-hidden bg-slate-100">
-                        <img src="https://i.pravatar.cc/150?img=32" alt="HR" />
+                     <div className="w-12 h-12 rounded-full overflow-hidden bg-slate-100 shrink-0">
+                        <img src={`https://ui-avatars.com/api/?name=${encodeURIComponent(recruiterInfo?.name || 'HR')}&background=random`} alt="HR" />
                     </div>
                     <div className="text-left">
-                        <div className="font-black text-slate-900">Ms. Hạnh Nguyễn</div>
-                        <div className="text-xs font-bold text-slate-400">P. Nhân sự - 098.765.4321</div>
+                        <div className="font-black text-slate-900">{recruiterInfo?.name || 'Bộ phận Nhân sự'}</div>
+                        <div className="text-xs font-bold text-slate-400">{recruiterInfo?.role || 'Phòng Nhân sự'} - {recruiterInfo?.contact || 'Liên hệ hệ thống'}</div>
                     </div>
                 </div>
-                <button 
-                    onClick={() => window.location.href = '/'}
-                    className="w-full py-4 bg-slate-100 text-slate-600 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-900 hover:text-white transition-all"
-                >
-                    Về trang chủ
-                </button>
+                <div className="space-y-3 pt-4 border-t border-slate-100">
+                    <button 
+                        onClick={goToStep3}
+                        className="w-full py-4 bg-blue-50 text-blue-600 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-blue-100 transition-all flex items-center justify-center gap-2"
+                    >
+                        <Edit size={16} /> Điều chỉnh hồ sơ
+                    </button>
+                    <button 
+                        onClick={resetToStep1}
+                        className="w-full py-4 bg-slate-100 text-slate-600 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-900 hover:text-white transition-all flex items-center justify-center gap-2"
+                    >
+                        <RefreshCcw size={16} /> Quay về Step 1
+                    </button>
+                </div>
             </div>
         </div>
     );

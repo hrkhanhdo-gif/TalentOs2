@@ -13,7 +13,6 @@ export default function RegisterPage() {
     const [termsAccepted, setTermsAccepted] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [role, setRole] = useState<'candidate' | 'employer'>('candidate');
     const [success, setSuccess] = useState(false);
     
     const router = useRouter();
@@ -43,8 +42,9 @@ export default function RegisterPage() {
                 options: {
                     data: { 
                         full_name: name, 
-                        role: role,
+                        role: 'candidate',
                     },
+                    redirectTo: `${window.location.origin}/auth/callback?next=/auth/verify-success`,
                 },
             });
 
@@ -91,25 +91,8 @@ export default function RegisterPage() {
                         <div className="absolute top-0 right-0 w-48 h-48 bg-landing-primary/5 rounded-full blur-3xl -mr-24 -mt-24 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                         <div className="text-center mb-10">
                             <h1 className="font-headline text-4xl sm:text-5xl font-black text-landing-on-surface tracking-tighter mb-4">Mở khóa tiềm năng</h1>
-                            <p className="text-landing-on-surface-variant font-bold text-lg opacity-70 mb-8">Tạo tài khoản miễn phí để tối ưu hóa sự nghiệp của bạn.</p>
-                            
-                            {/* Role Selection */}
-                            <div className="flex bg-landing-surface-container p-1.5 rounded-2xl mb-8 max-w-sm mx-auto shadow-inner">
-                                <button 
-                                    type="button"
-                                    onClick={() => setRole('candidate')}
-                                    className={`flex-1 py-3 px-4 rounded-xl font-black text-xs uppercase tracking-widest transition-all ${role === 'candidate' ? 'bg-white text-landing-primary shadow-sm' : 'text-landing-on-surface-variant/60 hover:text-landing-on-surface-variant'}`}
-                                >
-                                    Ứng viên
-                                </button>
-                                <button 
-                                    type="button"
-                                    onClick={() => setRole('employer')}
-                                    className={`flex-1 py-3 px-4 rounded-xl font-black text-xs uppercase tracking-widest transition-all ${role === 'employer' ? 'bg-white text-landing-primary shadow-sm' : 'text-landing-on-surface-variant/60 hover:text-landing-on-surface-variant'}`}
-                                >
-                                    Doanh nghiệp
-                                </button>
-                            </div>
+                            <p className="text-landing-on-surface-variant font-bold text-lg opacity-70"> Tạo tài khoản miễn phí để tối ưu hóa sự nghiệp của bạn.</p>
+                            <p className="text-landing-primary font-medium text-sm mt-2 mb-8">Là doanh nghiệp? Vui lòng liên hệ với chúng tôi để mở tài khoản.</p>
                         </div>
                         <form className="space-y-8" onSubmit={handleRegister}>
                             <div className="space-y-4">

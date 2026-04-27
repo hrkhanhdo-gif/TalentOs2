@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { BriefcaseBusiness, Search, PlusCircle, PenSquare, Trash2, Mail, Loader2, Link2, CheckCircle2, Network, Plus, BarChart2, Edit2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { systemSettingsApi, recruiterApi, sourcesApi } from '@/lib/database';
+import { waitForAuth } from '@/lib/supabase';
 import { SystemSetting } from '@/lib/types';
 
 export function SourcesTab() {
@@ -19,9 +20,18 @@ export function SourcesTab() {
 
     const loadSources = async () => {
         try {
+            setIsLoading(true);
+            // Đợi Auth sẵn sàng (tránh lỗi 400 do org_id="")
+            const orgId = await waitForAuth();
+            if (!orgId) {
+                console.warn("Auth timeout: No Org ID found");
+                return;
+            }
+            
             const data = await sourcesApi.getAll();
             setSources(data || []);
         } catch (error) {
+            console.error(error);
             toast.error("Không thể tải danh sách Nguồn.");
         } finally {
             setIsLoading(false);

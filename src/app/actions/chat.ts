@@ -307,6 +307,17 @@ Bản JD cần bao gồm: Giới thiệu công ty, Trách nhiệm công việc, 
         }
     } catch (error: any) {
         console.error('--- AI CHAT ERROR ---', error);
+        
+        // Cải thiện thông báo lỗi cho người dùng (đặc biệt là lỗi 503/429)
+        const isTransient = error.message?.includes('503') || error.message?.includes('429') || error.message?.includes('high demand');
+        
+        if (isTransient) {
+            return {
+                role: 'assistant',
+                content: `Dạ, hiện tại hệ thống AI đang **quá tải (High Demand)** nên phản hồi hơi chậm một chút. Em đang cố gắng kết nối lại, anh vui lòng chờ vài giây rồi nhấn gửi lại giúp em nhé! 🙏`
+            };
+        }
+
         return {
             role: 'assistant',
             content: `Dạ, em bị "đơ" một chút: **${error.message || 'Lỗi không xác định'}**. Anh thử chat lại hoặc kiểm tra API Key giúp em nhé!`

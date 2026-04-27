@@ -3,6 +3,10 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { getMainCvAction } from '@/app/actions/candidate';
+import toast from 'react-hot-toast';
+import { useEffect } from 'react';
+import { Star } from 'lucide-react';
 
 export default function AIInterviewSetupPage() {
   const router = useRouter();
@@ -16,6 +20,29 @@ export default function AIInterviewSetupPage() {
 
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState('');
+  const [mainCv, setMainCv] = useState<any>(null);
+
+  useEffect(() => {
+    async function init() {
+      const res = await getMainCvAction();
+      if (res.success && res.data) {
+        setMainCv(res.data);
+        // Tự động tải file nếu là uploaded
+        if (res.data.cv_type === 'uploaded' && res.data.file_url) {
+          try {
+            const response = await fetch(res.data.file_url);
+            const blob = await response.blob();
+            const mainFile = new File([blob], res.data.title || "cv_chinh.pdf", { type: blob.type });
+            setFile(mainFile);
+          } catch (err) {
+            console.error("Lỗi khi tải CV chính tự động:", err);
+          }
+        }
+      }
+    }
+    init();
+  }, []);
+
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -276,11 +303,36 @@ export default function AIInterviewSetupPage() {
           {/* CV Upload */}
           <section className="bg-white p-10 rounded-[4rem] shadow-sm border border-landing-outline-variant/10 text-left transition-all hover:shadow-xl hover:border-landing-primary/20">
             <div className="flex items-center gap-4 mb-8">
-              <div className="w-12 h-12 bg-landing-primary/10 rounded-2xl flex items-center justify-center text-landing-primary shadow-inner shadow-landing-primary/5">
-                <span className="material-symbols-outlined text-2xl" style={{ fontVariationSettings: "'FILL' 1" }}>account_circle</span>
+              <div className="w-12 h-12 bg-landing-primary/5 text-landing-primary rounded-2xl flex items-center justify-center shadow-inner">
+                <span className="material-symbols-outlined text-2xl" style={{ fontVariationSettings: "'FILL' 1" }}>contact_page</span>
               </div>
-              <h2 className="text-xl font-black font-headline text-landing-on-surface text-left">7. Tải lên CV năng lực</h2>
+              <div>
+                <h2 className="text-xl font-black font-headline text-landing-on-surface text-left">7. CV năng lực sử dụng</h2>
+                <p className="text-xs text-landing-on-surface-variant font-bold uppercase tracking-widest mt-0.5 opacity-60">Sử dụng CV để AI tối ưu câu hỏi phỏng vấn</p>
+              </div>
             </div>
+
+            {mainCv && !file && (
+              <div className="mb-6 p-4 bg-blue-50 border border-blue-100 rounded-2xl flex items-center justify-between text-left animate-in fade-in slide-in-from-bottom-2">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-blue-600 shadow-sm">
+                    <Star className="w-5 h-5 fill-blue-600" />
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest">Đang sử dụng CV chính</p>
+                    <p className="text-sm font-bold text-slate-800 truncate max-w-[200px]">{mainCv.title}</p>
+                  </div>
+                </div>
+                <button 
+                  type="button"
+                  onClick={() => document.getElementById('cv-upload')?.click()}
+                  className="text-blue-600 text-[10px] font-black uppercase underline hover:text-blue-700"
+                >
+                  Thay đổi CV
+                </button>
+              </div>
+            )}
+
             <div 
               className="border-[3px] border-dashed border-landing-outline-variant/20 rounded-[3rem] p-12 flex flex-col items-center justify-center bg-landing-surface-container hover:bg-landing-primary/5 hover:border-landing-primary/30 transition-all cursor-pointer group shadow-inner"
               onClick={() => document.getElementById('cv-upload')?.click()}

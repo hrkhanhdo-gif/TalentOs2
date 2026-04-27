@@ -5,7 +5,7 @@ const featureCache: Record<string, boolean> = {};
 
 export async function isFeatureEnabled(featureName: string): Promise<boolean> {
     const orgId = getOrgId();
-    if (!orgId) return false;
+    if (!orgId) return true; // Default to true for B2C users (no org)
 
     // Cache key: org_id:feature_name
     const cacheKey = `${orgId}:${featureName}`;

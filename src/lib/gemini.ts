@@ -19,24 +19,55 @@ function parseSafeJson(text: string) {
 async function callGemini(prompt: string, temperature = 0.5) {
     if (!apiKey) throw new Error("Chưa cấu hình API Key cho Gemini.");
 
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
-    
-    const response = await fetchWithRetry(geminiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { temperature }
-        })
-    });
+    const models = [
+        "gemini-2.5-flash",
+        "gemini-3.1-flash-lite-preview",
+        "gemini-2.5-pro",
+        "gemini-3.1-pro-preview"
+    ];
 
-    if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`Gemini API Error (${response.status}): ${errorText}`);
+    let lastError = null;
+
+    for (const model of models) {
+        try {
+            const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+            
+            const response = await fetchWithRetry(geminiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: { temperature }
+                })
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                const status = response.status;
+                
+                // Nếu lỗi 503 hoặc 429 sau khi đã retry hết mức ở fetchWithRetry
+                // thì ta mới chuyển sang Model tiếp theo.
+                if (status === 503 || status === 429) {
+                    console.warn(`Model Failover: ${model} busy. Trying next model...`);
+                    lastError = new Error(`Gemini API Error (${status}): ${errorText}`);
+                    continue; 
+                }
+                
+                throw new Error(`Gemini API Error (${status}): ${errorText}`);
+            }
+
+            const data = await response.json();
+            return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        } catch (err: any) {
+            if (err.message?.includes('503') || err.message?.includes('429')) {
+                lastError = err;
+                continue;
+            }
+            throw err;
+        }
     }
 
-    const data = await response.json();
-    return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    throw lastError || new Error("Tất cả các Model đều bận, vui lòng thử lại sau.");
 }
 
 export const CV_SCHEMA = {

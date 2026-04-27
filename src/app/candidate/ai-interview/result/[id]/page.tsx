@@ -143,7 +143,27 @@ export default function AIInterviewResultPage({ params }: { params: { id: string
                         </div>
                       </div>
                     </div>
-                    <p className="text-base text-landing-on-surface-variant font-medium leading-relaxed text-left opacity-80">{item.feedback}</p>
+                    <div className="space-y-4">
+                      {item.corrected_answer ? (
+                        <div className="space-y-3">
+                          <div className="p-4 bg-red-50/50 rounded-2xl border border-red-100 text-sm italic text-red-700/70">
+                            <span className="font-black uppercase text-[9px] block mb-1">Giọng nói thô (STT):</span>
+                            "{item.original_answer || '...'}"
+                          </div>
+                          <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-100 text-sm font-medium text-emerald-800">
+                            <span className="font-black uppercase text-[9px] block mb-1">AI đã hiểu & sửa thành:</span>
+                            "{item.corrected_answer}"
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="text-base text-landing-on-surface-variant font-medium leading-relaxed opacity-80 italic">"{item.answer || 'Ứng viên không trả lời'}"</p>
+                      )}
+                      
+                      <div className="mt-4 p-6 bg-landing-primary/5 rounded-3xl border border-landing-primary/10">
+                        <span className="font-black uppercase text-[9px] text-landing-primary block mb-2 tracking-widest">Phản hồi từ chuyên gia:</span>
+                        <p className="text-sm text-landing-on-surface font-medium leading-relaxed">{item.feedback}</p>
+                      </div>
+                    </div>
                   </div>
                 ))}
               </div>

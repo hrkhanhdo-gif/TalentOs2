@@ -15,7 +15,6 @@ import { RejectionTab } from '@/components/settings/RejectionTab';
 import { EmailSettingsTab } from '@/components/settings/EmailSettingsTab';
 import { UsersTab } from '@/components/settings/UsersTab';
 import { SourcesTab } from '@/components/settings/SourcesTab';
-import { RecruitersTab } from '@/components/settings/RecruitersTab';
 import { DatabaseTab } from '@/components/settings/DatabaseTab';
 import { DepartmentTab } from '@/components/settings/DepartmentTab';
 import ProfileTab from '@/components/settings/personal/ProfileTab';
@@ -37,7 +36,6 @@ const getSections = (t: (key: string) => string) => [
             { id: 'general', label: t('general'), icon: Monitor },
             { id: 'localization', label: t('language'), icon: Languages },
             { id: 'database', label: t('migration'), icon: Target },
-            { id: 'api-webhooks', label: 'API & Webhooks', icon: Webhook },
         ]
     },
     {
@@ -87,9 +85,6 @@ export default function SettingsPage() {
             case 'user-management': return (
                 <div className="space-y-12">
                     <UsersTab />
-                    <div className="border-t border-slate-100 pt-12">
-                        <RecruitersTab />
-                    </div>
                 </div>
             );
             case 'notifications': return <EmailSettingsTab />;

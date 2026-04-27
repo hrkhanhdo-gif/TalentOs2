@@ -6,6 +6,7 @@ import {
     CheckCircle2, XCircle, Loader2, Info
 } from 'lucide-react';
 import { featureApi } from '@/lib/feature';
+import { waitForAuth } from '@/lib/supabase';
 import toast from 'react-hot-toast';
 
 const FEATURE_METADATA = [
@@ -53,8 +54,11 @@ export function FeatureFlagTab() {
     }, []);
 
     const loadFlags = async () => {
-        setIsLoading(true);
         try {
+            setIsLoading(true);
+            const orgId = await waitForAuth();
+            if (!orgId) return;
+
             const data = await featureApi.getAll();
             setFlags(data || []);
         } catch (error) {

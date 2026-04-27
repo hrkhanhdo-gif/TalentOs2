@@ -57,6 +57,9 @@ export interface Candidate {
     status: string | null;   // Trạng thái Kanban
     source: string | null;   // Nguồn ứng viên tóm tắt
     salary_expectation: string | null;
+    gender: string | null;          // NEW: Giới tính
+    education_level: string | null; // NEW: Trình độ học vấn
+    contact_status: string | null;  // NEW: Tình trạng liên hệ
     cv_url: string | null;
     cv_filename: string | null;
     cv_size: number | null;
@@ -69,6 +72,7 @@ export interface Candidate {
     resume_text: string | null;
     is_talent_pool?: boolean;
     application_token?: string; // Phase 14
+    created_by: string | null; // NEW: ID/Name người tạo
     created_at: string;
     updated_at: string;
 }
@@ -136,6 +140,9 @@ export interface Interview {
     address_id?: string;        // ID địa chỉ từ company_addresses
     recruiter_id?: string;      // ID recruiter liên hệ
     application_id?: string;    // ID đơn ứng tuyển liên quan (New)
+    room_id?: string | null;    // ID Phòng họp (New)
+    attendee_ids?: string[];    // ID người tham gia - Mảng (New)
+    candidate?: Partial<Candidate>;
     assignments?: InterviewAssignment[]; // Danh sách panel phỏng vấn (New)
     created_at: string;
 }
@@ -146,6 +153,43 @@ export interface InterviewAssignment {
     interviewer_id: string;
     role: 'Interviewer' | 'Panelist' | 'Observer' | 'HR' | 'Manager';
     interviewer?: Profile; // Thông tin người phỏng vấn kèm theo
+}
+
+export interface CalendarEvent {
+    id: string;
+    title: string;
+    start: string;
+    end: string;
+    type: 'Interview' | 'Internal';
+    room_id?: string | null;
+    attendees?: string[];
+    color?: string;
+    extendedProps: Record<string, any>;
+}
+
+export interface Room {
+    id: string;
+    name: string;
+    capacity: number;
+    facilities: string[];
+    is_active: boolean;
+    color_code?: string;
+    created_at: string;
+    created_by?: string;
+}
+
+export interface InternalEvent {
+    id: string;
+    title: string;
+    description: string | null;
+    start_time: string;
+    end_time: string;
+    type: 'Meeting' | 'Holiday' | 'Training' | 'Other';
+    room_id: string | null;
+    attendee_ids: string[];
+    created_by: string | null;
+    created_at: string;
+    status?: 'Scheduled' | 'Cancelled' | 'Completed';
 }
 
 export interface Application {
@@ -162,6 +206,7 @@ export interface Application {
     candidate?: Candidate;
     project?: Project;
     stage?: PipelineStage;
+    ticket?: Ticket; // NEW: Thông tin yêu cầu tuyển dụng
 }
 
 export interface ApplicationStageHistory {
@@ -364,6 +409,7 @@ export interface CompanyInfo {
     email: string;
     phone: string;
     working_hours: string;
+    slug?: string;
     created_at: string;
     updated_at: string;
 }
@@ -396,31 +442,49 @@ export interface Offer {
     updated_at: string;
 }
 
+export interface SocialAccount {
+    id: string;
+    org_id: string;
+    platform: 'Facebook' | 'Zalo' | 'LinkedIn';
+    external_id: string; // Page ID
+    name: string;
+    access_token: string;
+    avatar_url: string | null;
+    is_active: boolean;
+    created_at: string;
+}
+
 export interface SocialConversation {
     id: string;
-    source: 'Career' | 'Facebook' | 'Zalo';
-    external_id: string | null;
-    customer_name: string;
-    customer_avatar: string | null;
-    status: 'Open' | 'Closed' | 'Archived';
+    org_id: string;
+    account_id: string;
+    platform: 'Facebook' | 'Zalo' | 'Career';
+    external_id: string; // PSID for FB
+    participant_name: string;
+    participant_avatar: string | null;
+    status: 'Open' | 'Resolved' | 'Spam' | 'Archived';
     last_message: string | null;
-    last_message_at: string | null;
+    assigned_to: string | null; // User ID
+    candidate_id: string | null; // Link to TalentOS Candidate
+    updated_at: string;
     created_at: string;
 }
 
 export interface SocialMessage {
     id: string;
+    org_id: string;
     conversation_id: string;
-    sender_role: 'Recruiter' | 'Candidate' | 'System' | 'Bot';
-    sender_name: string;
-    content: string;
-    attachment_url: string | null;
+    sender_id: string;
+    text: string;
+    attachments: any | null;
+    is_from_me: boolean;
     is_read: boolean;
     created_at: string;
 }
 
 export interface SocialPost {
     id: string;
+    org_id: string;
     content: string;
     platforms: ('Facebook' | 'LinkedIn')[];
     media_urls: string[];
@@ -489,4 +553,40 @@ export interface ExternalMailAccount {
     last_sync_at: string | null;
     created_at: string;
     updated_at: string;
+}
+
+// Workforce Planning (Headcount Planning) Types
+export interface Department {
+    id: string;
+    name: string;
+    parent_id: string | null; // For sub-teams
+    created_at?: string;
+}
+
+export interface Position {
+    id: string;
+    department_id: string;
+    name: string;
+    level: 'Junior' | 'Middle' | 'Senior' | 'Manager' | 'Director' | string;
+    created_at?: string;
+}
+
+export interface WorkforcePlan {
+    id: string;
+    position_id: string;
+    year: number;
+    scenario: 'Base' | 'Growth' | 'Aggressive';
+    
+    // Arrays representing months 1-12 (index 0 = Jan, index 11 = Dec)
+    planned_headcount: number[];
+    actual_headcount: number[];
+    
+    attrition_rate: number; // e.g., 0.05 for 5%
+    productivity_per_head: number; 
+    cost_per_head: number;
+    hiring_lead_time_days: number;
+    demand_driver: string | null;
+    
+    created_at?: string;
+    updated_at?: string;
 }

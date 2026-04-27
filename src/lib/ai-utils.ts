@@ -3,11 +3,16 @@
  * Built for TalentOS by Antigravity
  */
 
+/**
+ * AI System Resilience Utilities - PHIÊN BẢN CẢI TIẾN
+ * Built for TalentOS by Antigravity
+ */
+
 export async function fetchWithRetry(
     url: string, 
     options: RequestInit, 
-    retries = 2, 
-    initialDelay = 1000
+    retries = 8,                    // tăng từ 5 → 8
+    initialDelay = 3000             // tăng từ 2000 → 3000ms
 ): Promise<Response> {
     let lastResponse: Response | null = null;
     let delay = initialDelay;
@@ -16,27 +21,30 @@ export async function fetchWithRetry(
         try {
             const response = await fetch(url, options);
             
-            // If success, return immediately
             if (response.ok) return response;
 
             lastResponse = response;
 
-            // Retry only on specific transient errors: 503 (Service Unavailable) or 429 (Too Many Requests)
             if (response.status === 503 || response.status === 429) {
                 if (i < retries) {
-                    console.warn(`AI Resilience: Gemini busy (${response.status}). Retrying in ${delay}ms... (Attempt ${i + 1}/${retries})`);
-                    await new Promise(resolve => setTimeout(resolve, delay));
-                    delay *= 2; // Exponential backoff
+                    // Jitter: random 0-30% để tránh thundering herd
+                    const jitter = Math.random() * 0.3 * delay;
+                    const backoff = Math.min(delay + jitter, 45000); // max 45 giây
+                    
+                    console.warn(`AI Resilience: Gemini ${response.status} (High Demand). Retry ${i + 1}/${retries} sau ${Math.round(backoff)}ms...`);
+                    
+                    await new Promise(resolve => setTimeout(resolve, backoff));
+                    delay *= 2; // exponential backoff
                     continue;
                 }
             } else {
-                // For other errors (400, 401, 404, etc.), don't retry as they are likely permanent
-                return response;
+                return response; // lỗi vĩnh viễn (400, 401, 404...) thì không retry
             }
-        } catch (err) {
-            console.error(`AI Resilience: Network error on attempt ${i + 1}:`, err);
+        } catch (err: any) {
+            console.error(`AI Resilience: Network error (attempt ${i + 1}):`, err);
             if (i < retries) {
-                await new Promise(resolve => setTimeout(resolve, delay));
+                const jitter = Math.random() * 0.3 * delay;
+                await new Promise(resolve => setTimeout(resolve, delay + jitter));
                 delay *= 2;
                 continue;
             }
@@ -44,7 +52,11 @@ export async function fetchWithRetry(
         }
     }
 
-    return lastResponse || new Response(JSON.stringify({ error: "Thất bại sau nhiều lần thử" }), { status: 500 });
+    // Sau khi retry hết vẫn lỗi → trả về response gốc để geminiApi xử lý
+    return lastResponse || new Response(
+        JSON.stringify({ error: "Thất bại sau nhiều lần thử" }), 
+        { status: 503 }
+    );
 }
 
 /**
